@@ -3,688 +3,560 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101b32">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07152f">
 <title>THB Donation Wallet</title>
 
 <style>
-:root {
-  --blue:#315efb;
-  --navy:#101b32;
-  --cyan:#19b8c9;
-  --bg:#f4f7fb;
-  --text:#17243b;
-  --muted:#718096;
-  --green:#15976b;
+*{box-sizing:border-box}
+body{
+ margin:0;background:#07152f;color:white;
+ font-family:system-ui,-apple-system,sans-serif;
 }
-
-* {
-  box-sizing:border-box;
+button{cursor:pointer;font:inherit;border:0}
+.app{display:flex;min-height:100vh}
+.sidebar{
+ width:230px;background:#0c2047;padding:24px 15px;
+ border-right:1px solid #24416c;flex-shrink:0;
 }
-
-body {
-  margin:0;
-  font-family:system-ui,-apple-system,sans-serif;
-  background:var(--bg);
-  color:var(--text);
+.brand{text-align:center;padding:15px 5px 30px}
+.brand-icon{font-size:45px;color:#37d9ff}
+.brand h2{margin:5px;font-size:23px}
+.brand p{color:#9cb6df;font-size:12px}
+.menu button{
+ width:100%;padding:14px;text-align:left;
+ color:#c9d9f6;background:transparent;
+ border-radius:13px;margin:4px 0;
 }
-
-button {
-  cursor:pointer;
-  font:inherit;
-  border:0;
+.menu button.active,.menu button:hover{
+ background:linear-gradient(100deg,#1269ee,#3d70ff);
+ color:white;
 }
-
-.container {
-  max-width:1100px;
-  margin:auto;
-  padding:20px;
+.network{
+ margin-top:30px;padding:14px;border:1px solid #147c88;
+ border-radius:16px;font-size:12px;line-height:1.8;
 }
-
-header {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  margin-bottom:24px;
+.main{flex:1;min-width:0;padding:25px}
+.top{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:12px;margin-bottom:22px;
 }
-
-.logo {
-  display:flex;
-  align-items:center;
-  gap:10px;
-  font-weight:800;
-  font-size:19px;
+.pill{background:#063d3c;color:#55f0c2;padding:8px 13px;border-radius:30px;font-size:12px}
+.connect{background:#2869fa;color:white;padding:12px 17px;border-radius:12px;font-weight:700}
+.hero{
+ background:linear-gradient(115deg,#123e9e,#075a9f,#092c5d);
+ border:1px solid #2477d9;border-radius:22px;
+ padding:28px;display:flex;justify-content:space-between;
+ align-items:center;gap:15px;overflow:hidden;
 }
-
-.logo-icon {
-  width:44px;
-  height:44px;
-  background:linear-gradient(135deg,var(--blue),var(--cyan));
-  color:white;
-  border-radius:14px;
-  display:grid;
-  place-items:center;
-  font-size:25px;
+.hero small{color:#b6d8ff}
+.hero h1{font-size:clamp(30px,5vw,48px);margin:12px 0}
+.hero p{color:#b9d9ff;font-size:12px}
+.hero-icon{font-size:90px}
+.assets{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:13px;margin:20px 0;
 }
-
-.logo small {
-  display:block;
-  font-size:11px;
-  color:var(--muted);
-  font-weight:400;
+.asset{
+ padding:18px;border-radius:19px;
+ border:1px solid #345c91;
+ background:linear-gradient(145deg,#103f62,#071e40);
+ min-width:0;
 }
-
-.btn {
-  padding:12px 17px;
-  border-radius:12px;
-  font-weight:700;
-  background:var(--blue);
-  color:white;
+.asset:nth-child(2){background:linear-gradient(145deg,#402080,#111e4b)}
+.asset:nth-child(3){background:linear-gradient(145deg,#76501c,#322344)}
+.asset:nth-child(4){background:linear-gradient(145deg,#263f6a,#101e42)}
+.coin{font-size:29px}
+.asset h3{font-size:14px;margin:10px 0}
+.amount{font-size:22px;font-weight:850;overflow-wrap:anywhere}
+.symbol{color:#a9c8ed;font-size:12px;margin-top:4px}
+.asset button{
+ background:#2467ed;color:white;padding:9px 12px;
+ border-radius:10px;font-size:12px;margin-top:15px;
 }
-
-.hero {
-  background:linear-gradient(120deg,#101b32,#1d3a67,#176c83);
-  color:white;
-  padding:35px;
-  border-radius:25px;
-  display:grid;
-  grid-template-columns:1.3fr .8fr;
-  gap:20px;
+.columns{
+ display:grid;grid-template-columns:1.5fr 1fr;gap:15px;
 }
-
-.hero h1 {
-  font-size:clamp(28px,5vw,43px);
-  line-height:1.3;
+.panel{
+ background:#0d2146;border:1px solid #27436e;
+ border-radius:18px;padding:19px;min-width:0;
 }
-
-.hero p {
-  color:#d3dfef;
-  line-height:1.8;
+.panel h2{font-size:17px;margin-top:0}
+.muted{font-size:12px;color:#9bb4d8;line-height:1.7}
+.address{
+ background:#07172f;padding:12px;border-radius:10px;
+ overflow-wrap:anywhere;font-size:12px;color:#a9c8ed;
+ margin:10px 0;
 }
-
-.total-box {
-  background:#ffffff16;
-  border:1px solid #ffffff30;
-  padding:22px;
-  border-radius:18px;
-  align-self:center;
+.btn{
+ padding:10px 13px;border-radius:10px;
+ background:#245fe5;color:white;font-weight:700;
+ font-size:12px;margin:4px 3px 4px 0;
 }
-
-.total {
-  font-size:35px;
-  font-weight:850;
-  margin:10px 0;
+.btn.secondary{background:#203b67}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:12px 6px;text-align:left;border-bottom:1px solid #253c61}
+th{color:#9bb4d8}
+.status{color:#53e5ae}
+footer{
+ border:1px solid #27436e;border-radius:16px;
+ padding:17px;margin-top:18px;color:#9bb4d8;
+ font-size:12px;line-height:1.8;
 }
-
-.demo {
-  font-size:11px;
-  color:#c5d8ef;
+.notice{
+ background:#392f19;color:#f4d58a;
+ border-radius:12px;padding:13px;
+ font-size:12px;line-height:1.7;margin-top:15px;
 }
-
-.stats {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:14px;
-  margin:20px 0;
+input{
+ width:100%;padding:12px;border-radius:10px;
+ border:1px solid #34527c;background:#07172f;
+ color:white;margin:8px 0;
 }
-
-.card {
-  background:white;
-  border:1px solid #e8edf4;
-  border-radius:18px;
-  padding:20px;
-  box-shadow:0 8px 25px #182a4b0a;
+.view{display:none}
+.view.active{display:block}
+@media(max-width:850px){
+ .sidebar{width:75px;padding:15px 8px}
+ .brand h2,.brand p,.menu span,.network{display:none}
+ .menu button{text-align:center;font-size:20px}
+ .assets{grid-template-columns:repeat(2,1fr)}
+ .columns{grid-template-columns:1fr}
 }
-
-.card small {
-  color:var(--muted);
-}
-
-.card strong {
-  display:block;
-  font-size:23px;
-  margin-top:8px;
-}
-
-.layout {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:18px;
-}
-
-h2 {
-  font-size:19px;
-  margin-top:0;
-}
-
-.description {
-  font-size:13px;
-  color:var(--muted);
-  line-height:1.7;
-}
-
-.wallet {
-  border:1px solid #e8edf4;
-  border-radius:14px;
-  padding:15px;
-  margin-top:15px;
-}
-
-.wallet button {
-  margin:5px 3px 0 0;
-}
-
-.wallet-btn {
-  background:#edf2ff;
-  color:#294fc9;
-  padding:10px 13px;
-  border-radius:10px;
-  font-weight:700;
-  font-size:13px;
-}
-
-.address {
-  font-size:12px;
-  overflow-wrap:anywhere;
-  color:var(--muted);
-  margin-top:12px;
-}
-
-.status {
-  display:inline-block;
-  background:#fff3d8;
-  color:#946200;
-  border-radius:30px;
-  padding:5px 10px;
-  font-size:11px;
-}
-
-.connected {
-  background:#e5f7ef;
-  color:var(--green);
-}
-
-.steps {
-  display:flex;
-  gap:12px;
-  margin:18px 0;
-}
-
-.number {
-  min-width:34px;
-  height:34px;
-  background:#edf2ff;
-  color:var(--blue);
-  border-radius:10px;
-  display:grid;
-  place-items:center;
-  font-weight:800;
-}
-
-.steps p {
-  font-size:13px;
-  color:var(--muted);
-  margin:5px 0;
-  line-height:1.6;
-}
-
-.notice {
-  background:#fff8e8;
-  color:#775714;
-  padding:14px;
-  border-radius:12px;
-  font-size:12px;
-  line-height:1.7;
-  margin-top:15px;
-}
-
-.table-card {
-  margin-top:18px;
-  overflow:hidden;
-}
-
-table {
-  width:100%;
-  border-collapse:collapse;
-  font-size:13px;
-}
-
-th,td {
-  padding:13px 8px;
-  text-align:left;
-  border-bottom:1px solid #edf0f5;
-}
-
-th {
-  color:var(--muted);
-}
-
-.tag {
-  color:var(--green);
-  background:#e5f7ef;
-  border-radius:20px;
-  padding:5px 9px;
-  font-size:11px;
-}
-
-.explorer {
-  margin-top:15px;
-  padding:14px;
-  background:#f5f7fb;
-  border-radius:12px;
-  overflow-wrap:anywhere;
-  font-size:12px;
-}
-
-a {
-  color:var(--blue);
-  text-decoration:none;
-  font-weight:700;
-}
-
-footer {
-  text-align:center;
-  color:var(--muted);
-  padding:30px 10px;
-  font-size:12px;
-  line-height:1.8;
-}
-
-#toast {
-  position:fixed;
-  bottom:20px;
-  left:50%;
-  transform:translateX(-50%);
-  background:#17243b;
-  color:white;
-  padding:12px 18px;
-  border-radius:12px;
-  display:none;
-  max-width:90%;
-  font-size:13px;
-  z-index:10;
-}
-
-@media(max-width:700px) {
-  .hero,.layout {
-    grid-template-columns:1fr;
-  }
-
-  .hero {
-    padding:23px;
-  }
-
-  .stats {
-    grid-template-columns:1fr 1fr;
-  }
-
-  .stats .card:last-child {
-    grid-column:span 2;
-  }
-
-  .container {
-    padding:13px;
-  }
-
-  header {
-    align-items:flex-start;
-  }
-
-  .logo {
-    font-size:15px;
-  }
-
-  .btn {
-    font-size:12px;
-    padding:10px;
-  }
+@media(max-width:500px){
+ .main{padding:12px}
+ .hero{padding:19px}
+ .hero-icon{font-size:50px}
+ .assets{gap:8px}
+ .asset{padding:12px}
+ .amount{font-size:18px}
+ .top{align-items:flex-start}
 }
 </style>
 </head>
 
 <body>
+<div class="app">
 
-<div class="container">
+<aside class="sidebar">
+ <div class="brand">
+  <div class="brand-icon">♡</div>
+  <h2>THB Wallet</h2>
+  <p>Donation Digital Wallet</p>
+ </div>
 
-<header>
-  <div class="logo">
-    <div class="logo-icon">♡</div>
-    <div>
-      THB DONATION
-      <small>Digital Donation Wallet</small>
-    </div>
-  </div>
+ <div class="menu">
+  <button class="active" onclick="showPage('dashboard',this)">🏠 <span>หน้าหลัก</span></button>
+  <button onclick="showPage('kub',this)">🟢 <span>KUB Wallet</span></button>
+  <button onclick="showPage('token',this)">🟣 <span>Token Wallet</span></button>
+  <button onclick="showPage('thb',this)">🟡 <span>THB Wallet</span></button>
+  <button onclick="showPage('other',this)">⭐ <span>Other Assets</span></button>
+  <button onclick="showPage('history',this)">🕘 <span>ประวัติ</span></button>
+ </div>
 
-  <button class="btn" onclick="connectWallet()">
-    เชื่อมต่อกระเป๋า
-  </button>
-</header>
+ <div class="network">
+  🟢 KUB Mainnet<br>
+  Chain ID: 96<br>
+  Network: Connected to RPC
+ </div>
+</aside>
 
-<section class="hero">
+<main class="main">
 
-  <div>
-    <small style="color:#9de9ee">
-      DIGITAL DONATION COMMUNITY
-    </small>
+<div class="top">
+ <span class="pill">● KUB MAINNET</span>
+ <button class="connect" onclick="connectWallet()">Connect Wallet</button>
+</div>
 
-    <h1>
-      ร่วมแบ่งปัน<br>
-      สร้างสิ่งดี ๆ ไปด้วยกัน
-    </h1>
+<!-- DASHBOARD -->
+<section id="dashboard" class="view active">
 
-    <p>
-      พื้นที่แสดงข้อมูลการสนับสนุน
-      และตรวจสอบข้อมูลธุรกรรมบน Blockchain
-      อย่างเข้าใจง่ายและโปร่งใส
-    </p>
+<div class="hero">
+ <div>
+  <small>THB DONATION DIGITAL WALLET</small>
+  <h1>My Assets</h1>
+  <p>กระเป๋าสินทรัพย์ดิจิทัลของคุณ</p>
+  <p id="walletShort">ยังไม่ได้เชื่อมต่อกระเป๋า</p>
+ </div>
+ <div class="hero-icon">💎</div>
+</div>
 
-    <button class="btn"
-      style="background:white;color:#193b79"
-      onclick="document.getElementById('wallet').scrollIntoView({behavior:'smooth'})">
-      เข้าสู่ Digital Wallet
-    </button>
-  </div>
+<div class="assets">
 
-  <div class="total-box">
-    <small>ยอดบริจาคสะสม (ข้อมูลจำลอง)</small>
-    <div class="total">฿125,000.00</div>
-    <div class="demo">
-      ตัวเลขตัวอย่าง ไม่ใช่ยอดเงินจริง
-    </div>
-  </div>
+ <div class="asset">
+  <div class="coin">🟢</div>
+  <h3>KUB WALLET</h3>
+  <div class="amount" id="kubBalance">--</div>
+  <div class="symbol">KUB</div>
+  <button onclick="showPage('kub')">ดูรายละเอียด →</button>
+ </div>
 
-</section>
+ <div class="asset">
+  <div class="coin">🟣</div>
+  <h3>TOKEN WALLET</h3>
+  <div class="amount" id="tokenBalance">--</div>
+  <div class="symbol" id="tokenSymbol">TOKEN</div>
+  <button onclick="showPage('token')">ดูรายละเอียด →</button>
+ </div>
 
-<section class="stats">
+ <div class="asset">
+  <div class="coin">🟡</div>
+  <h3>THB BALANCE</h3>
+  <div class="amount" id="thbBalance">--</div>
+  <div class="symbol">THB</div>
+  <button onclick="showPage('thb')">ดูรายละเอียด →</button>
+ </div>
 
-  <div class="card">
-    <small>จำนวนรายการตัวอย่าง</small>
-    <strong>128</strong>
-  </div>
-
-  <div class="card">
-    <small>เครือข่าย</small>
-    <strong>KUB Chain</strong>
-  </div>
-
-  <div class="card">
-    <small>สถานะระบบ</small>
-    <strong style="color:var(--green)">DEMO</strong>
-  </div>
-
-</section>
-
-<section class="layout">
-
-  <div class="card">
-
-    <h2>เริ่มต้นใช้งาน</h2>
-
-    <p class="description">
-      ขั้นตอนการตรวจสอบกระเป๋าเงิน
-    </p>
-
-    <div class="steps">
-      <div class="number">1</div>
-      <div>
-        <b>เปิดกระเป๋าเงิน</b>
-        <p>เปิดแอป MetaMask หรือ KUB Wallet</p>
-      </div>
-    </div>
-
-    <div class="steps">
-      <div class="number">2</div>
-      <div>
-        <b>เชื่อมต่อกระเป๋า</b>
-        <p>อนุญาตให้เว็บไซต์อ่าน Public Address</p>
-      </div>
-    </div>
-
-    <div class="steps">
-      <div class="number">3</div>
-      <div>
-        <b>ตรวจสอบข้อมูล</b>
-        <p>ดูที่อยู่และเปิด KUB Scan เพื่อตรวจสอบ</p>
-      </div>
-    </div>
-
-    <div class="notice">
-      <b>ความปลอดภัย</b><br>
-      เว็บไซต์ต้นแบบนี้ไม่รับเงินจริง
-      ไม่โอนสินทรัพย์ และไม่ขอ Private Key
-      หรือ Secret Recovery Phrase
-    </div>
-
-  </div>
-
-  <div class="card" id="wallet">
-
-    <h2>Digital Wallet</h2>
-
-    <p class="description">
-      เชื่อมต่อเพื่อแสดงข้อมูลกระเป๋าเงิน
-    </p>
-
-    <div class="wallet">
-
-      <b>สถานะกระเป๋า</b>
-      <br><br>
-
-      <span class="status" id="status">
-        ยังไม่เชื่อมต่อ
-      </span>
-
-      <div class="address" id="address">
-        ยังไม่มีที่อยู่กระเป๋า
-      </div>
-
-      <br>
-
-      <button class="wallet-btn"
-        onclick="connectWallet('MetaMask')">
-        MetaMask
-      </button>
-
-      <button class="wallet-btn"
-        onclick="connectWallet('KUB Wallet')">
-        KUB Wallet
-      </button>
-
-      <button class="wallet-btn"
-        onclick="disconnectWallet()">
-        ยกเลิกการแสดงผล
-      </button>
-
-    </div>
-
-    <div class="explorer">
-      <b>KUB Mainnet</b><br>
-      Chain ID: 96<br>
-      RPC: rpc.bitkubchain.io<br><br>
-
-      <a href="https://kubscan.com/"
-         target="_blank" rel="noopener">
-        เปิด KUB Scan ↗
-      </a>
-    </div>
-
-  </div>
-
-</section>
-
-<section class="card table-card">
-
-  <h2>ประวัติการสนับสนุน</h2>
-
-  <p class="description">
-    ข้อมูลด้านล่างเป็นรายการจำลอง
-  </p>
-
-  <div style="overflow-x:auto">
-
-    <table>
-
-      <thead>
-        <tr>
-          <th>รายการ</th>
-          <th>เครือข่าย</th>
-          <th>สถานะ</th>
-          <th>จำนวน</th>
-        </tr>
-      </thead>
-
-      <tbody>
-
-        <tr>
-          <td>รายการ #001</td>
-          <td>KUB</td>
-          <td><span class="tag">ตัวอย่าง</span></td>
-          <td>฿500</td>
-        </tr>
-
-        <tr>
-          <td>รายการ #002</td>
-          <td>KUB</td>
-          <td><span class="tag">ตัวอย่าง</span></td>
-          <td>฿1,000</td>
-        </tr>
-
-        <tr>
-          <td>รายการ #003</td>
-          <td>KUB</td>
-          <td><span class="tag">ตัวอย่าง</span></td>
-          <td>฿250</td>
-        </tr>
-
-      </tbody>
-
-    </table>
-
-  </div>
-
-  <div class="explorer">
-    <b>Token Contract</b><br><br>
-
-    0xaB0015FAaC960bAfd60d4EE05E870FD9Dd9D56dD
-
-    <br><br>
-
-    <a href="https://www.kubscan.com/token/0xaB0015FAaC960bAfd60d4EE05E870FD9Dd9D56dD?tab=holders"
-       target="_blank" rel="noopener">
-      ตรวจสอบ Token บน KUB Scan ↗
-    </a>
-  </div>
-
-</section>
-
-<footer>
-  THB DONATION WALLET<br>
-  Digital Wallet Demo Version<br>
-  ยอดเงินและประวัติเป็นข้อมูลจำลอง
-</footer>
+ <div class="asset">
+  <div class="coin">⭐</div>
+  <h3>OTHER ASSETS</h3>
+  <div class="amount" id="otherBalance">--</div>
+  <div class="symbol" id="otherSymbol">OTHER</div>
+  <button onclick="showPage('other')">ดูรายละเอียด →</button>
+ </div>
 
 </div>
 
-<div id="toast"></div>
+<div class="columns">
+
+ <div class="panel">
+  <h2>My Wallet Address</h2>
+  <div class="muted">Public Address</div>
+  <div class="address" id="walletAddress">ยังไม่ได้เชื่อมต่อ</div>
+  <button class="btn" onclick="copyAddress()">คัดลอก Address</button>
+  <button class="btn secondary" onclick="disconnectWallet()">Disconnect</button>
+ </div>
+
+ <div class="panel">
+  <h2>Network Information</h2>
+  <div class="muted">
+   KUB Mainnet<br>
+   Chain ID: 96<br>
+   Native Coin: KUB<br>
+   RPC: rpc.bitkubchain.io
+  </div>
+  <br>
+  <a style="color:#62baff" href="https://kubscan.com/" target="_blank">
+   Open KUB Scan ↗
+  </a>
+ </div>
+
+</div>
+
+</section>
+
+<!-- KUB -->
+<section id="kub" class="view">
+ <div class="panel">
+  <h2>🟢 KUB Wallet</h2>
+  <p class="muted">ยอด KUB จริงจาก KUB Mainnet</p>
+  <div class="amount" id="kubDetail">-- KUB</div>
+  <div class="address" id="kubAddress">ยังไม่ได้เชื่อมต่อ</div>
+  <button class="btn" onclick="connectWallet()">เชื่อมต่อ Wallet</button>
+  <a href="https://kubscan.com/" target="_blank">KUB Explorer ↗</a>
+ </div>
+</section>
+
+<!-- TOKEN -->
+<section id="token" class="view">
+ <div class="panel">
+  <h2>🟣 Token Wallet</h2>
+  <p class="muted">Token Contract ที่กำหนด</p>
+  <div class="amount" id="tokenDetail">-- TOKEN</div>
+  <div class="address" id="tokenAddress">
+   0xaB0015FAaC960bAfd60d4EE05E870FD9Dd9D56dD
+  </div>
+  <div class="muted" id="tokenInfo">กำลังตรวจสอบข้อมูล Token</div>
+  <a href="https://www.kubscan.com/token/0xaB0015FAaC960bAfd60d4EE05E870FD9Dd9D56dD?tab=holders" target="_blank">ดู Token บน KUB Scan ↗</a>
+ </div>
+</section>
+
+<!-- THB -->
+<section id="thb" class="view">
+ <div class="panel">
+  <h2>🟡 THB Wallet</h2>
+  <p class="muted">มูลค่าเงินบาทที่ตรวจสอบได้</p>
+  <div class="amount" id="thbDetail">ยังไม่มีข้อมูลราคา</div>
+  <div class="notice">
+   THB เป็นหน่วยเงินบาท ไม่ใช่เหรียญ Native ของ KUB Chain
+   ต้องระบุ THB Token หรือแหล่งราคาและอัตราแลกเปลี่ยนที่เชื่อถือได้ก่อน
+  </div>
+ </div>
+</section>
+
+<!-- OTHER -->
+<section id="other" class="view">
+ <div class="panel">
+  <h2>⭐ Other Assets</h2>
+  <p class="muted">เพิ่ม Token Contract อื่นเพื่ออ่านยอด</p>
+  <input id="otherContract" placeholder="ใส่ Token Contract Address 0x...">
+  <button class="btn" onclick="readOtherToken()">ตรวจสอบ Token</button>
+  <div id="otherResult" class="address">ยังไม่ได้ตรวจสอบ</div>
+ </div>
+</section>
+
+<!-- HISTORY -->
+<section id="history" class="view">
+ <div class="panel">
+  <h2>🕘 Transaction History</h2>
+  <p class="muted">
+   ประวัติธุรกรรมยังไม่ได้เชื่อมต่อ API สำหรับดึงรายการจริง
+   สามารถตรวจสอบธุรกรรมได้ที่ KUB Scan
+  </p>
+  <a href="https://kubscan.com/" target="_blank">เปิด Blockchain Explorer ↗</a>
+ </div>
+</section>
+
+<footer>
+ <b>THB DONATION WALLET</b><br>
+ KUB Mainnet • Chain ID 96<br>
+ Read-only Multi Asset Dashboard
+</footer>
+
+<div class="notice">
+ระบบนี้อ่านข้อมูลกระเป๋าและ Token เท่านั้น ไม่มีระบบส่งธุรกรรมหรือโอนสินทรัพย์
+ไม่กรอก Private Key หรือ Seed Phrase ลงในเว็บไซต์
+</div>
+
+</main>
+</div>
 
 <script>
+const RPC="https://rpc.bitkubchain.io";
 
-function showMessage(message) {
-  const toast = document.getElementById("toast");
+const TOKEN=
+"0xaB0015FAaC960bAfd60d4EE05E870FD9Dd9D56dD";
 
-  toast.textContent = message;
-  toast.style.display = "block";
+let address=null;
+let tokenDecimals=18;
+let tokenSymbol="TOKEN";
 
-  setTimeout(() => {
-    toast.style.display = "none";
-  }, 3500);
+function showPage(id,button){
+ document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+
+ document.querySelectorAll(".menu button").forEach(x=>x.classList.remove("active"));
+ if(button) button.classList.add("active");
 }
 
-async function connectWallet(walletName) {
+async function rpc(method,params=[]){
+ const r=await fetch(RPC,{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({
+   jsonrpc:"2.0",id:1,method,params
+  })
+ });
 
-  const provider = window.ethereum;
+ if(!r.ok) throw Error("RPC error");
 
-  if (!provider) {
-    showMessage(
-      "ไม่พบ Wallet Provider กรุณาเปิดผ่านเบราว์เซอร์ของกระเป๋าเงินที่รองรับ"
+ const d=await r.json();
+ if(d.error) throw Error(d.error.message);
+
+ return d.result;
+}
+
+function units(v,d){
+ const n=BigInt(v);
+ const base=10n**BigInt(d);
+ const whole=n/base;
+ const fraction=(n%base).toString()
+  .padStart(d,"0").slice(0,6).replace(/0+$/,"");
+
+ return whole.toLocaleString("en-US")+
+ (fraction?"."+fraction:"");
+}
+
+function encodeAddress(a){
+ return a.toLowerCase().replace("0x","").padStart(64,"0");
+}
+
+async function readToken(contract,account){
+ const data="0x70a08231"+encodeAddress(account);
+
+ const result=await rpc("eth_call",[
+  {to:contract,data},"latest"
+ ]);
+
+ return BigInt(result);
+}
+
+async function readBalances(){
+ if(!address)return;
+
+ const kub=await rpc("eth_getBalance",[address,"latest"]);
+ const kubText=units(BigInt(kub),18);
+
+ document.getElementById("kubBalance").textContent=kubText;
+ document.getElementById("kubDetail").textContent=kubText+" KUB";
+
+ try{
+  const token=await readToken(TOKEN,address);
+  const tokenText=units(token,tokenDecimals);
+
+  document.getElementById("tokenBalance").textContent=tokenText;
+  document.getElementById("tokenDetail").textContent=tokenText+" "+tokenSymbol;
+ }catch(e){
+  document.getElementById("tokenBalance").textContent="อ่านไม่ได้";
+  document.getElementById("tokenDetail").textContent="อ่านไม่ได้";
+ }
+
+}
+
+async function readMetadata(){
+ try{
+  const d=await rpc("eth_call",[
+   {to:TOKEN,data:"0x313ce567"},"latest"
+  ]);
+
+  tokenDecimals=Number(BigInt(d));
+
+  if(tokenDecimals>36) throw Error("Invalid decimals");
+
+  const s=await rpc("eth_call",[
+   {to:TOKEN,data:"0x95d89b41"},"latest"
+  ]);
+
+  const bytes=s.slice(-Math.max(0,(s.length-2)%2?0:0));
+  const raw=s.slice(2);
+
+  // ERC-20 dynamic string or bytes32 symbol
+  let symbol="TOKEN";
+  try{
+   if(raw.length===64){
+    symbol=raw.match(/.{1,2}/g)
+     .map(x=>parseInt(x,16))
+     .filter(x=>x!==0)
+     .map(x=>String.fromCharCode(x)).join("");
+   }else{
+    const offset=Number(BigInt("0x"+raw.slice(0,64)))*2;
+    const len=Number(BigInt("0x"+raw.slice(offset,offset+64)));
+    const hex=raw.slice(offset+64,offset+64+len*2);
+    symbol=new TextDecoder().decode(
+     Uint8Array.from(hex.match(/.{2}/g).map(x=>parseInt(x,16)))
     );
-    return;
+   }
+  }catch(e){}
+
+  tokenSymbol=symbol;
+  document.getElementById("tokenSymbol").textContent=symbol;
+  document.getElementById("tokenInfo").textContent=
+   "Symbol: "+symbol+" | Decimals: "+tokenDecimals;
+
+ }catch(e){
+  document.getElementById("tokenInfo").textContent=
+   "ไม่สามารถอ่าน Metadata ของ Token ได้";
+ }
+}
+
+async function connectWallet(){
+ if(!window.ethereum){
+  alert("ไม่พบ Wallet Provider กรุณาเปิดผ่านแอปกระเป๋าที่รองรับ");
+  return;
+ }
+
+ try{
+  const accounts=await window.ethereum.request({
+   method:"eth_requestAccounts"
+  });
+
+  if(!accounts.length)return;
+
+  address=accounts[0];
+
+  const chain=await window.ethereum.request({
+   method:"eth_chainId"
+  });
+
+  document.getElementById("walletAddress").textContent=address;
+  document.getElementById("kubAddress").textContent=address;
+
+  document.getElementById("walletShort").textContent=
+   address.slice(0,8)+"..."+address.slice(-6);
+
+  if(parseInt(chain,16)!==96){
+   alert("กรุณาเลือก KUB Mainnet Chain ID 96");
+   return;
   }
 
-  try {
+  await readBalances();
 
-    const accounts = await provider.request({
-      method: "eth_requestAccounts"
-    });
+  alert("เชื่อมต่อ KUB Mainnet สำเร็จ");
 
-    if (!accounts || accounts.length === 0) {
-      showMessage("ไม่พบที่อยู่กระเป๋า");
-      return;
-    }
+  window.ethereum.on?.("accountsChanged",async accounts=>{
+   if(accounts.length){
+    address=accounts[0];
+    document.getElementById("walletAddress").textContent=address;
+    document.getElementById("kubAddress").textContent=address;
+    await readBalances();
+   }else{
+    disconnectWallet();
+   }
+  });
 
-    const chainId = await provider.request({
-      method: "eth_chainId"
-    });
-
-    document.getElementById("status").textContent =
-      "เชื่อมต่อแล้ว";
-
-    document.getElementById("status").className =
-      "status connected";
-
-    document.getElementById("address").textContent =
-      accounts[0] +
-      " | Chain ID: " +
-      parseInt(chainId, 16);
-
-    showMessage(
-      "เชื่อมต่อ " + walletName + " สำเร็จ"
-    );
-
-    provider.on?.("accountsChanged", function(newAccounts) {
-
-      if (newAccounts.length > 0) {
-
-        document.getElementById("address").textContent =
-          newAccounts[0];
-
-      } else {
-
-        disconnectWallet();
-
-      }
-
-    });
-
-  } catch (error) {
-
-    if (error.code === 4001) {
-      showMessage("คุณยกเลิกการเชื่อมต่อ");
-    } else {
-      showMessage("ไม่สามารถเชื่อมต่อกระเป๋าได้");
-    }
-
-  }
-
+ }catch(e){
+  alert("เชื่อมต่อไม่สำเร็จ: "+e.message);
+ }
 }
 
-function disconnectWallet() {
+async function readOtherToken(){
+ if(!address){
+  alert("กรุณาเชื่อมต่อ Wallet ก่อน");
+  return;
+ }
 
-  document.getElementById("status").textContent =
-    "ยังไม่เชื่อมต่อ";
+ const contract=document.getElementById("otherContract").value.trim();
 
-  document.getElementById("status").className =
-    "status";
+ if(!/^0x[a-fA-F0-9]{40}$/.test(contract)){
+  alert("กรุณาใส่ Contract Address ให้ถูกต้อง");
+  return;
+ }
 
-  document.getElementById("address").textContent =
-    "ยังไม่มีที่อยู่กระเป๋า";
+ try{
+  const result=await readToken(contract,address);
 
-  showMessage("ล้างข้อมูลการแสดงผลแล้ว");
+  document.getElementById("otherBalance").textContent=
+   "อ่านยอดแล้ว";
 
+  document.getElementById("otherResult").textContent=
+   "Raw Token Balance: "+result.toString()+
+   " (ต้องตรวจสอบ Decimals ของ Token ก่อนแปลงเป็นยอดแสดงผล)";
+
+ }catch(e){
+  document.getElementById("otherResult").textContent=
+   "ไม่สามารถอ่าน Token นี้ได้";
+ }
 }
 
+function copyAddress(){
+ if(!address){
+  alert("กรุณาเชื่อมต่อ Wallet");
+  return;
+ }
+
+ navigator.clipboard.writeText(address)
+ .then(()=>alert("คัดลอก Address แล้ว"))
+ .catch(()=>alert("ไม่สามารถคัดลอกได้"));
+}
+
+function disconnectWallet(){
+ address=null;
+
+ document.getElementById("walletAddress").textContent=
+  "ยังไม่ได้เชื่อมต่อ";
+
+ document.getElementById("walletShort").textContent=
+  "ยังไม่ได้เชื่อมต่อกระเป๋า";
+
+ document.getElementById("kubBalance").textContent="--";
+ document.getElementById("kubDetail").textContent="-- KUB";
+ document.getElementById("tokenBalance").textContent="--";
+ document.getElementById("tokenDetail").textContent="-- TOKEN";
+}
+
+async function init(){
+ await readMetadata();
+}
+init();
 </script>
-
 </body>
 </html>
