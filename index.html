@@ -1,562 +1,227 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="th">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#07152f">
-<title>THB Donation Wallet</title>
-
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#07152f;color:white;
- font-family:system-ui,-apple-system,sans-serif;
-}
-button{cursor:pointer;font:inherit;border:0}
-.app{display:flex;min-height:100vh}
-.sidebar{
- width:230px;background:#0c2047;padding:24px 15px;
- border-right:1px solid #24416c;flex-shrink:0;
-}
-.brand{text-align:center;padding:15px 5px 30px}
-.brand-icon{font-size:45px;color:#37d9ff}
-.brand h2{margin:5px;font-size:23px}
-.brand p{color:#9cb6df;font-size:12px}
-.menu button{
- width:100%;padding:14px;text-align:left;
- color:#c9d9f6;background:transparent;
- border-radius:13px;margin:4px 0;
-}
-.menu button.active,.menu button:hover{
- background:linear-gradient(100deg,#1269ee,#3d70ff);
- color:white;
-}
-.network{
- margin-top:30px;padding:14px;border:1px solid #147c88;
- border-radius:16px;font-size:12px;line-height:1.8;
-}
-.main{flex:1;min-width:0;padding:25px}
-.top{
- display:flex;justify-content:space-between;
- align-items:center;gap:12px;margin-bottom:22px;
-}
-.pill{background:#063d3c;color:#55f0c2;padding:8px 13px;border-radius:30px;font-size:12px}
-.connect{background:#2869fa;color:white;padding:12px 17px;border-radius:12px;font-weight:700}
-.hero{
- background:linear-gradient(115deg,#123e9e,#075a9f,#092c5d);
- border:1px solid #2477d9;border-radius:22px;
- padding:28px;display:flex;justify-content:space-between;
- align-items:center;gap:15px;overflow:hidden;
-}
-.hero small{color:#b6d8ff}
-.hero h1{font-size:clamp(30px,5vw,48px);margin:12px 0}
-.hero p{color:#b9d9ff;font-size:12px}
-.hero-icon{font-size:90px}
-.assets{
- display:grid;grid-template-columns:repeat(4,1fr);
- gap:13px;margin:20px 0;
-}
-.asset{
- padding:18px;border-radius:19px;
- border:1px solid #345c91;
- background:linear-gradient(145deg,#103f62,#071e40);
- min-width:0;
-}
-.asset:nth-child(2){background:linear-gradient(145deg,#402080,#111e4b)}
-.asset:nth-child(3){background:linear-gradient(145deg,#76501c,#322344)}
-.asset:nth-child(4){background:linear-gradient(145deg,#263f6a,#101e42)}
-.coin{font-size:29px}
-.asset h3{font-size:14px;margin:10px 0}
-.amount{font-size:22px;font-weight:850;overflow-wrap:anywhere}
-.symbol{color:#a9c8ed;font-size:12px;margin-top:4px}
-.asset button{
- background:#2467ed;color:white;padding:9px 12px;
- border-radius:10px;font-size:12px;margin-top:15px;
-}
-.columns{
- display:grid;grid-template-columns:1.5fr 1fr;gap:15px;
-}
-.panel{
- background:#0d2146;border:1px solid #27436e;
- border-radius:18px;padding:19px;min-width:0;
-}
-.panel h2{font-size:17px;margin-top:0}
-.muted{font-size:12px;color:#9bb4d8;line-height:1.7}
-.address{
- background:#07172f;padding:12px;border-radius:10px;
- overflow-wrap:anywhere;font-size:12px;color:#a9c8ed;
- margin:10px 0;
-}
-.btn{
- padding:10px 13px;border-radius:10px;
- background:#245fe5;color:white;font-weight:700;
- font-size:12px;margin:4px 3px 4px 0;
-}
-.btn.secondary{background:#203b67}
-table{width:100%;border-collapse:collapse;font-size:12px}
-th,td{padding:12px 6px;text-align:left;border-bottom:1px solid #253c61}
-th{color:#9bb4d8}
-.status{color:#53e5ae}
-footer{
- border:1px solid #27436e;border-radius:16px;
- padding:17px;margin-top:18px;color:#9bb4d8;
- font-size:12px;line-height:1.8;
-}
-.notice{
- background:#392f19;color:#f4d58a;
- border-radius:12px;padding:13px;
- font-size:12px;line-height:1.7;margin-top:15px;
-}
-input{
- width:100%;padding:12px;border-radius:10px;
- border:1px solid #34527c;background:#07172f;
- color:white;margin:8px 0;
-}
-.view{display:none}
-.view.active{display:block}
-@media(max-width:850px){
- .sidebar{width:75px;padding:15px 8px}
- .brand h2,.brand p,.menu span,.network{display:none}
- .menu button{text-align:center;font-size:20px}
- .assets{grid-template-columns:repeat(2,1fr)}
- .columns{grid-template-columns:1fr}
-}
-@media(max-width:500px){
- .main{padding:12px}
- .hero{padding:19px}
- .hero-icon{font-size:50px}
- .assets{gap:8px}
- .asset{padding:12px}
- .amount{font-size:18px}
- .top{align-items:flex-start}
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102d3b">
+  <title>PANGYA ULTIMATE CALCULATOR</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-<div class="app">
 
-<aside class="sidebar">
- <div class="brand">
-  <div class="brand-icon">♡</div>
-  <h2>THB Wallet</h2>
-  <p>Donation Digital Wallet</p>
- </div>
-
- <div class="menu">
-  <button class="active" onclick="showPage('dashboard',this)">🏠 <span>หน้าหลัก</span></button>
-  <button onclick="showPage('kub',this)">🟢 <span>KUB Wallet</span></button>
-  <button onclick="showPage('token',this)">🟣 <span>Token Wallet</span></button>
-  <button onclick="showPage('thb',this)">🟡 <span>THB Wallet</span></button>
-  <button onclick="showPage('other',this)">⭐ <span>Other Assets</span></button>
-  <button onclick="showPage('history',this)">🕘 <span>ประวัติ</span></button>
- </div>
-
- <div class="network">
-  🟢 KUB Mainnet<br>
-  Chain ID: 96<br>
-  Network: Connected to RPC
- </div>
-</aside>
-
-<main class="main">
-
-<div class="top">
- <span class="pill">● KUB MAINNET</span>
- <button class="connect" onclick="connectWallet()">Connect Wallet</button>
-</div>
-
-<!-- DASHBOARD -->
-<section id="dashboard" class="view active">
-
-<div class="hero">
- <div>
-  <small>THB DONATION DIGITAL WALLET</small>
-  <h1>My Assets</h1>
-  <p>กระเป๋าสินทรัพย์ดิจิทัลของคุณ</p>
-  <p id="walletShort">ยังไม่ได้เชื่อมต่อกระเป๋า</p>
- </div>
- <div class="hero-icon">💎</div>
-</div>
-
-<div class="assets">
-
- <div class="asset">
-  <div class="coin">🟢</div>
-  <h3>KUB WALLET</h3>
-  <div class="amount" id="kubBalance">--</div>
-  <div class="symbol">KUB</div>
-  <button onclick="showPage('kub')">ดูรายละเอียด →</button>
- </div>
-
- <div class="asset">
-  <div class="coin">🟣</div>
-  <h3>TOKEN WALLET</h3>
-  <div class="amount" id="tokenBalance">--</div>
-  <div class="symbol" id="tokenSymbol">TOKEN</div>
-  <button onclick="showPage('token')">ดูรายละเอียด →</button>
- </div>
-
- <div class="asset">
-  <div class="coin">🟡</div>
-  <h3>THB BALANCE</h3>
-  <div class="amount" id="thbBalance">--</div>
-  <div class="symbol">THB</div>
-  <button onclick="showPage('thb')">ดูรายละเอียด →</button>
- </div>
-
- <div class="asset">
-  <div class="coin">⭐</div>
-  <h3>OTHER ASSETS</h3>
-  <div class="amount" id="otherBalance">--</div>
-  <div class="symbol" id="otherSymbol">OTHER</div>
-  <button onclick="showPage('other')">ดูรายละเอียด →</button>
- </div>
-
-</div>
-
-<div class="columns">
-
- <div class="panel">
-  <h2>My Wallet Address</h2>
-  <div class="muted">Public Address</div>
-  <div class="address" id="walletAddress">ยังไม่ได้เชื่อมต่อ</div>
-  <button class="btn" onclick="copyAddress()">คัดลอก Address</button>
-  <button class="btn secondary" onclick="disconnectWallet()">Disconnect</button>
- </div>
-
- <div class="panel">
-  <h2>Network Information</h2>
-  <div class="muted">
-   KUB Mainnet<br>
-   Chain ID: 96<br>
-   Native Coin: KUB<br>
-   RPC: rpc.bitkubchain.io
-  </div>
-  <br>
-  <a style="color:#62baff" href="https://kubscan.com/" target="_blank">
-   Open KUB Scan ↗
-  </a>
- </div>
-
-</div>
-
-</section>
-
-<!-- KUB -->
-<section id="kub" class="view">
- <div class="panel">
-  <h2>🟢 KUB Wallet</h2>
-  <p class="muted">ยอด KUB จริงจาก KUB Mainnet</p>
-  <div class="amount" id="kubDetail">-- KUB</div>
-  <div class="address" id="kubAddress">ยังไม่ได้เชื่อมต่อ</div>
-  <button class="btn" onclick="connectWallet()">เชื่อมต่อ Wallet</button>
-  <a href="https://kubscan.com/" target="_blank">KUB Explorer ↗</a>
- </div>
-</section>
-
-<!-- TOKEN -->
-<section id="token" class="view">
- <div class="panel">
-  <h2>🟣 Token Wallet</h2>
-  <p class="muted">Token Contract ที่กำหนด</p>
-  <div class="amount" id="tokenDetail">-- TOKEN</div>
-  <div class="address" id="tokenAddress">
-   0xaB0015FAaC960bAfd60d4EE05E870FD9Dd9D56dD
-  </div>
-  <div class="muted" id="tokenInfo">กำลังตรวจสอบข้อมูล Token</div>
-  <a href="https://www.kubscan.com/token/0xaB0015FAaC960bAfd60d4EE05E870FD9Dd9D56dD?tab=holders" target="_blank">ดู Token บน KUB Scan ↗</a>
- </div>
-</section>
-
-<!-- THB -->
-<section id="thb" class="view">
- <div class="panel">
-  <h2>🟡 THB Wallet</h2>
-  <p class="muted">มูลค่าเงินบาทที่ตรวจสอบได้</p>
-  <div class="amount" id="thbDetail">ยังไม่มีข้อมูลราคา</div>
+<header class="hero">
+  <div class="brand">⛳ PANGYA <span>ULTIMATE</span></div>
+  <p>เครื่องมือช่วยคำนวณระยะตี • ลม • ระดับความสูง • มุม • พัตต์</p>
   <div class="notice">
-   THB เป็นหน่วยเงินบาท ไม่ใช่เหรียญ Native ของ KUB Chain
-   ต้องระบุ THB Token หรือแหล่งราคาและอัตราแลกเปลี่ยนที่เชื่อถือได้ก่อน
+    โหมดทดลอง: สูตรตั้งต้นเป็นแบบจำลองที่ปรับเทียบได้
+    ไม่ใช่สูตรทางการของ PangYa และผลลัพธ์ต้องตรวจสอบกับเกมจริง
   </div>
- </div>
-</section>
+</header>
 
-<!-- OTHER -->
-<section id="other" class="view">
- <div class="panel">
-  <h2>⭐ Other Assets</h2>
-  <p class="muted">เพิ่ม Token Contract อื่นเพื่ออ่านยอด</p>
-  <input id="otherContract" placeholder="ใส่ Token Contract Address 0x...">
-  <button class="btn" onclick="readOtherToken()">ตรวจสอบ Token</button>
-  <div id="otherResult" class="address">ยังไม่ได้ตรวจสอบ</div>
- </div>
-</section>
+<main class="layout">
 
-<!-- HISTORY -->
-<section id="history" class="view">
- <div class="panel">
-  <h2>🕘 Transaction History</h2>
-  <p class="muted">
-   ประวัติธุรกรรมยังไม่ได้เชื่อมต่อ API สำหรับดึงรายการจริง
-   สามารถตรวจสอบธุรกรรมได้ที่ KUB Scan
-  </p>
-  <a href="https://kubscan.com/" target="_blank">เปิด Blockchain Explorer ↗</a>
- </div>
-</section>
+  <section class="panel">
+    <div class="section-head">
+      <h1>เครื่องคำนวณช็อต</h1>
+      <span class="tag">MANUAL + SCREENSHOT</span>
+    </div>
 
-<footer>
- <b>THB DONATION WALLET</b><br>
- KUB Mainnet • Chain ID 96<br>
- Read-only Multi Asset Dashboard
-</footer>
+    <div class="grid">
 
-<div class="notice">
-ระบบนี้อ่านข้อมูลกระเป๋าและ Token เท่านั้น ไม่มีระบบส่งธุรกรรมหรือโอนสินทรัพย์
-ไม่กรอก Private Key หรือ Seed Phrase ลงในเว็บไซต์
-</div>
+      <label>โปรไฟล์เกม
+        <select id="profile">
+          <option value="custom">กำหนดเอง / ยังไม่ทราบเวอร์ชัน</option>
+          <option value="pc">PC Classic</option>
+          <option value="mobile">Mobile</option>
+        </select>
+      </label>
+
+      <label>ประเภทการตี
+        <select id="shot">
+          <option value="normal">Normal</option>
+          <option value="tomahawk">Tomahawk</option>
+          <option value="cobra">Cobra</option>
+          <option value="spike">Spike</option>
+          <option value="putt">Putt</option>
+        </select>
+      </label>
+
+      <label>ระยะถึงหลุม (y)
+        <input id="distance" type="number" min="0" step="0.1" value="250">
+      </label>
+
+      <label>ระยะไม้ที่ 100% (y)
+        <input id="club" type="number" min="1" step="0.1" value="230">
+      </label>
+
+      <label>พลังพื้นฐานของช็อต (%)
+        <input id="shotFactor" type="number" min="1" step="0.1" value="100">
+        <small>ใส่ค่าจากการทดสอบของช็อต/ไม้ที่เลือก</small>
+      </label>
+
+      <label>แรงลม (m/s)
+        <input id="wind" type="number" min="0" step="0.1" value="3">
+      </label>
+
+      <label>ทิศลมเทียบแนวไปหลุม
+        <select id="windDir">
+          <option value="head">ต้านลม</option>
+          <option value="tail">ตามลม</option>
+          <option value="cross">ลมขวาง</option>
+        </select>
+      </label>
+
+      <label>มุมลมจากแนวไปหลุม (องศา)
+        <input id="windAngle" type="number" min="-180" max="180" step="1" value="0">
+        <small>0 = ลมตามแนว, 90 = ลมขวาง</small>
+      </label>
+
+      <label>ระดับหลุมเทียบลูก (m)
+        <input id="elevation" type="number" step="0.1" value="0">
+        <small>ค่าบวก = หลุมสูงกว่า ค่าลบ = หลุมต่ำกว่า</small>
+      </label>
+
+      <label>มุมพื้น/แนวตี (องศา)
+        <input id="lieAngle" type="number" step="0.1" value="0">
+      </label>
+
+      <label>ค่าชดเชยระยะจากการทดสอบ (%)
+        <input id="calibration" type="number" step="0.1" value="0">
+      </label>
+
+      <label>ความคลาดเคลื่อนที่ยอมรับ (y)
+        <input id="tolerance" type="number" min="0" step="0.1" value="1">
+      </label>
+
+    </div>
+
+    <div class="actions">
+      <button id="calculate" class="primary">คำนวณช็อต</button>
+      <button id="reset" class="secondary">คืนค่าเริ่มต้น</button>
+    </div>
+  </section>
+
+  <section class="panel result-panel">
+    <div class="section-head">
+      <h2>ผลคำนวณ</h2>
+      <span class="tag green">LIVE MODEL</span>
+    </div>
+
+    <div class="big-result">
+      <strong id="powerResult">—</strong>
+      <span>พลังตีที่แนะนำ (%)</span>
+    </div>
+
+    <div class="result-grid">
+      <div>
+        <small>ระยะชดเชยลม</small>
+        <b id="windAdj">—</b>
+      </div>
+
+      <div>
+        <small>ระยะชดเชยความสูง</small>
+        <b id="elevAdj">—</b>
+      </div>
+
+      <div>
+        <small>ระยะเป้าหมายหลังปรับ</small>
+        <b id="target">—</b>
+      </div>
+
+      <div>
+        <small>กำลังระยะไม้หลังปรับ</small>
+        <b id="effective">—</b>
+      </div>
+    </div>
+
+    <p id="explanation" class="explanation">
+      กรอกค่าจากหน้าจอเกม แล้วกดคำนวณ
+    </p>
+
+    <div class="warning">
+      <b>ข้อควรระวัง:</b>
+      ยังไม่ควรใช้ผลนี้เป็นค่าตีจริงแบบรับประกัน
+      สูตรลม ความสูง และท่าพิเศษแตกต่างกันตามเวอร์ชัน
+      สนาม ไม้ และค่าสเตตัส ต้องสอบเทียบจากช็อตจริง
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="section-head">
+      <h2>วิเคราะห์จากภาพหน้าจอ</h2>
+      <span class="tag">IMAGE ASSIST</span>
+    </div>
+
+    <p class="muted">
+      เลือกภาพหน้าจอเกมเพื่อดูภาพและกรอกค่าที่อ่านได้จาก HUD
+    </p>
+
+    <label class="upload">
+      เลือกรูปภาพเกม
+      <input id="imageInput" type="file" accept="image/*">
+    </label>
+
+    <img id="preview" alt="ตัวอย่างภาพหน้าจอเกม" hidden>
+
+    <p id="imageStatus" class="muted">
+      ยังไม่ได้เลือกรูปภาพ
+    </p>
+
+    <p class="small-note">
+      รุ่นนี้ยังไม่มี OCR อัตโนมัติ
+      จึงไม่อ่านตัวเลขจากภาพเอง
+      สามารถดูภาพแล้วกรอกค่าด้านบนได้
+    </p>
+  </section>
+
+  <section class="panel">
+    <div class="section-head">
+      <h2>สอบเทียบสูตรจากผลจริง</h2>
+      <span class="tag">CALIBRATION</span>
+    </div>
+
+    <p class="muted">
+      บันทึกระยะที่คำนวณได้เทียบกับระยะที่ลูกเดินทางจริง
+      แล้วระบบจะคำนวณค่าชดเชยให้ใช้ครั้งถัดไป
+    </p>
+
+    <div class="grid two">
+      <label>ระยะคาดการณ์ (y)
+        <input id="predicted" type="number" step="0.1" placeholder="เช่น 230">
+      </label>
+
+      <label>ระยะที่เกิดขึ้นจริง (y)
+        <input id="actual" type="number" step="0.1" placeholder="เช่น 224">
+      </label>
+    </div>
+
+    <div class="actions">
+      <button id="calibrate" class="primary">คำนวณค่าชดเชย</button>
+      <button id="saveCalibration" class="secondary">ใช้ค่าชดเชยด้านบน</button>
+    </div>
+
+    <p id="calibrationStatus" class="muted">
+      ค่าชดเชยปัจจุบัน: 0%
+    </p>
+
+    <div class="history-head">
+      <b>ประวัติการคำนวณในเครื่องนี้</b>
+      <button id="clearHistory" class="text-button">ล้างประวัติ</button>
+    </div>
+
+    <div id="history" class="history">
+      ยังไม่มีประวัติ
+    </div>
+  </section>
 
 </main>
-</div>
 
-<script>
-const RPC="https://rpc.bitkubchain.io";
+<footer>
+  Fan-made utility • ไม่ใช่ผลิตภัณฑ์ทางการของ PangYa
+  • ไม่มีการเชื่อมต่อหรือแก้ไขไฟล์เกม
+</footer>
 
-const TOKEN=
-"0xaB0015FAaC960bAfd60d4EE05E870FD9Dd9D56dD";
-
-let address=null;
-let tokenDecimals=18;
-let tokenSymbol="TOKEN";
-
-function showPage(id,button){
- document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
- document.getElementById(id).classList.add("active");
-
- document.querySelectorAll(".menu button").forEach(x=>x.classList.remove("active"));
- if(button) button.classList.add("active");
-}
-
-async function rpc(method,params=[]){
- const r=await fetch(RPC,{
-  method:"POST",
-  headers:{"Content-Type":"application/json"},
-  body:JSON.stringify({
-   jsonrpc:"2.0",id:1,method,params
-  })
- });
-
- if(!r.ok) throw Error("RPC error");
-
- const d=await r.json();
- if(d.error) throw Error(d.error.message);
-
- return d.result;
-}
-
-function units(v,d){
- const n=BigInt(v);
- const base=10n**BigInt(d);
- const whole=n/base;
- const fraction=(n%base).toString()
-  .padStart(d,"0").slice(0,6).replace(/0+$/,"");
-
- return whole.toLocaleString("en-US")+
- (fraction?"."+fraction:"");
-}
-
-function encodeAddress(a){
- return a.toLowerCase().replace("0x","").padStart(64,"0");
-}
-
-async function readToken(contract,account){
- const data="0x70a08231"+encodeAddress(account);
-
- const result=await rpc("eth_call",[
-  {to:contract,data},"latest"
- ]);
-
- return BigInt(result);
-}
-
-async function readBalances(){
- if(!address)return;
-
- const kub=await rpc("eth_getBalance",[address,"latest"]);
- const kubText=units(BigInt(kub),18);
-
- document.getElementById("kubBalance").textContent=kubText;
- document.getElementById("kubDetail").textContent=kubText+" KUB";
-
- try{
-  const token=await readToken(TOKEN,address);
-  const tokenText=units(token,tokenDecimals);
-
-  document.getElementById("tokenBalance").textContent=tokenText;
-  document.getElementById("tokenDetail").textContent=tokenText+" "+tokenSymbol;
- }catch(e){
-  document.getElementById("tokenBalance").textContent="อ่านไม่ได้";
-  document.getElementById("tokenDetail").textContent="อ่านไม่ได้";
- }
-
-}
-
-async function readMetadata(){
- try{
-  const d=await rpc("eth_call",[
-   {to:TOKEN,data:"0x313ce567"},"latest"
-  ]);
-
-  tokenDecimals=Number(BigInt(d));
-
-  if(tokenDecimals>36) throw Error("Invalid decimals");
-
-  const s=await rpc("eth_call",[
-   {to:TOKEN,data:"0x95d89b41"},"latest"
-  ]);
-
-  const bytes=s.slice(-Math.max(0,(s.length-2)%2?0:0));
-  const raw=s.slice(2);
-
-  // ERC-20 dynamic string or bytes32 symbol
-  let symbol="TOKEN";
-  try{
-   if(raw.length===64){
-    symbol=raw.match(/.{1,2}/g)
-     .map(x=>parseInt(x,16))
-     .filter(x=>x!==0)
-     .map(x=>String.fromCharCode(x)).join("");
-   }else{
-    const offset=Number(BigInt("0x"+raw.slice(0,64)))*2;
-    const len=Number(BigInt("0x"+raw.slice(offset,offset+64)));
-    const hex=raw.slice(offset+64,offset+64+len*2);
-    symbol=new TextDecoder().decode(
-     Uint8Array.from(hex.match(/.{2}/g).map(x=>parseInt(x,16)))
-    );
-   }
-  }catch(e){}
-
-  tokenSymbol=symbol;
-  document.getElementById("tokenSymbol").textContent=symbol;
-  document.getElementById("tokenInfo").textContent=
-   "Symbol: "+symbol+" | Decimals: "+tokenDecimals;
-
- }catch(e){
-  document.getElementById("tokenInfo").textContent=
-   "ไม่สามารถอ่าน Metadata ของ Token ได้";
- }
-}
-
-async function connectWallet(){
- if(!window.ethereum){
-  alert("ไม่พบ Wallet Provider กรุณาเปิดผ่านแอปกระเป๋าที่รองรับ");
-  return;
- }
-
- try{
-  const accounts=await window.ethereum.request({
-   method:"eth_requestAccounts"
-  });
-
-  if(!accounts.length)return;
-
-  address=accounts[0];
-
-  const chain=await window.ethereum.request({
-   method:"eth_chainId"
-  });
-
-  document.getElementById("walletAddress").textContent=address;
-  document.getElementById("kubAddress").textContent=address;
-
-  document.getElementById("walletShort").textContent=
-   address.slice(0,8)+"..."+address.slice(-6);
-
-  if(parseInt(chain,16)!==96){
-   alert("กรุณาเลือก KUB Mainnet Chain ID 96");
-   return;
-  }
-
-  await readBalances();
-
-  alert("เชื่อมต่อ KUB Mainnet สำเร็จ");
-
-  window.ethereum.on?.("accountsChanged",async accounts=>{
-   if(accounts.length){
-    address=accounts[0];
-    document.getElementById("walletAddress").textContent=address;
-    document.getElementById("kubAddress").textContent=address;
-    await readBalances();
-   }else{
-    disconnectWallet();
-   }
-  });
-
- }catch(e){
-  alert("เชื่อมต่อไม่สำเร็จ: "+e.message);
- }
-}
-
-async function readOtherToken(){
- if(!address){
-  alert("กรุณาเชื่อมต่อ Wallet ก่อน");
-  return;
- }
-
- const contract=document.getElementById("otherContract").value.trim();
-
- if(!/^0x[a-fA-F0-9]{40}$/.test(contract)){
-  alert("กรุณาใส่ Contract Address ให้ถูกต้อง");
-  return;
- }
-
- try{
-  const result=await readToken(contract,address);
-
-  document.getElementById("otherBalance").textContent=
-   "อ่านยอดแล้ว";
-
-  document.getElementById("otherResult").textContent=
-   "Raw Token Balance: "+result.toString()+
-   " (ต้องตรวจสอบ Decimals ของ Token ก่อนแปลงเป็นยอดแสดงผล)";
-
- }catch(e){
-  document.getElementById("otherResult").textContent=
-   "ไม่สามารถอ่าน Token นี้ได้";
- }
-}
-
-function copyAddress(){
- if(!address){
-  alert("กรุณาเชื่อมต่อ Wallet");
-  return;
- }
-
- navigator.clipboard.writeText(address)
- .then(()=>alert("คัดลอก Address แล้ว"))
- .catch(()=>alert("ไม่สามารถคัดลอกได้"));
-}
-
-function disconnectWallet(){
- address=null;
-
- document.getElementById("walletAddress").textContent=
-  "ยังไม่ได้เชื่อมต่อ";
-
- document.getElementById("walletShort").textContent=
-  "ยังไม่ได้เชื่อมต่อกระเป๋า";
-
- document.getElementById("kubBalance").textContent="--";
- document.getElementById("kubDetail").textContent="-- KUB";
- document.getElementById("tokenBalance").textContent="--";
- document.getElementById("tokenDetail").textContent="-- TOKEN";
-}
-
-async function init(){
- await readMetadata();
-}
-init();
-</script>
+<script src="app.js"></script>
 </body>
 </html>
