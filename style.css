@@ -1,1 +1,295 @@
 
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #eef4f6;
+  color: #17313d;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.hero {
+  padding: 30px max(20px, calc((100% - 1080px) / 2));
+  background: linear-gradient(125deg, #102d3b, #176b72);
+  color: white;
+}
+
+.brand {
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.brand span {
+  color: #8fe4d1;
+}
+
+.hero p {
+  margin: 5px 0 16px;
+  color: #d2e8e9;
+}
+
+.notice {
+  font-size: 12px;
+  background: #ffffff18;
+  border: 1px solid #ffffff35;
+  padding: 10px 12px;
+  border-radius: 10px;
+  max-width: 900px;
+}
+
+.layout {
+  max-width: 1080px;
+  margin: 24px auto;
+  padding: 0 16px;
+  display: grid;
+  grid-template-columns: 1.2fr .8fr;
+  gap: 18px;
+}
+
+.panel {
+  background: white;
+  border: 1px solid #dce7e9;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 5px 18px #1839440b;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+h1, h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.tag {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .7px;
+  color: #3e6872;
+  background: #e9f2f3;
+  padding: 6px 9px;
+  border-radius: 20px;
+}
+
+.tag.green {
+  color: #08745d;
+  background: #e0f7ef;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+input, select {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 10px;
+  border: 1px solid #cbdadd;
+  border-radius: 9px;
+  background: #fff;
+  color: #17313d;
+  font: inherit;
+  font-weight: 500;
+}
+
+input:focus, select:focus {
+  outline: 2px solid #80cfc0;
+  border-color: #369b8b;
+}
+
+small, .muted, .small-note {
+  font-size: 12px;
+  color: #6b8087;
+  font-weight: 400;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+
+button {
+  border: 0;
+  border-radius: 9px;
+  padding: 11px 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.primary {
+  background: #087e72;
+  color: #fff;
+}
+
+.secondary {
+  background: #e9f0f2;
+  color: #24434d;
+}
+
+.text-button {
+  background: transparent;
+  color: #087e72;
+  padding: 4px;
+}
+
+.big-result {
+  padding: 20px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #e4f8f2, #edf8fa);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.big-result strong {
+  font-size: 48px;
+  line-height: 1.1;
+  color: #087e72;
+}
+
+.big-result span {
+  font-size: 12px;
+  color: #567078;
+  margin-top: 5px;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.result-grid div {
+  background: #f4f7f8;
+  padding: 12px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.result-grid small {
+  font-size: 11px;
+}
+
+.result-grid b {
+  font-size: 16px;
+}
+
+.explanation {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.warning {
+  font-size: 12px;
+  line-height: 1.55;
+  padding: 12px;
+  background: #fff7e6;
+  border: 1px solid #f4dfb0;
+  border-radius: 10px;
+  color: #70531c;
+}
+
+.upload {
+  display: inline-flex;
+  background: #e8f4f2;
+  color: #087e72;
+  padding: 10px 14px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.upload input {
+  display: none;
+}
+
+#preview {
+  display: block;
+  max-width: 100%;
+  max-height: 330px;
+  object-fit: contain;
+  margin-top: 14px;
+  border-radius: 10px;
+  border: 1px solid #dce7e9;
+}
+
+.small-note {
+  line-height: 1.6;
+}
+
+.history-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  font-size: 13px;
+}
+
+.history {
+  font-size: 12px;
+  color: #526b73;
+  line-height: 1.8;
+  margin-top: 8px;
+}
+
+.history-row {
+  padding: 8px 0;
+  border-bottom: 1px solid #edf1f2;
+}
+
+footer {
+  text-align: center;
+  color: #789097;
+  font-size: 11px;
+  padding: 10px 16px 28px;
+}
+
+@media (max-width: 760px) {
+  .layout {
+    grid-template-columns: 1fr;
+    margin: 14px auto;
+  }
+
+  .hero {
+    padding: 24px 18px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .brand {
+    font-size: 24px;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  .big-result strong {
+    font-size: 42px;
+  }
+}
