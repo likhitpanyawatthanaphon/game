@@ -1,335 +1,421 @@
 
-const $ = id => document.getElementById(id);
+document.addEventListener("DOMContentLoaded", () => {
+  const $ = id => document.getElementById(id);
 
-const fields = [
-  "profile", "shot", "distance", "club",
-  "shotFactor", "wind", "windDir", "windAngle",
-  "elevation", "lieAngle", "calibration", "tolerance"
-];
+  const ids = [
+    "profile", "shot", "distance", "club", "shotFactor",
+    "wind", "windDir", "windAngle", "elevation", "lieAngle",
+    "calibration", "tolerance", "calculate", "reset",
+    "powerResult", "windAdj", "elevAdj", "target", "effective",
+    "explanation", "imageInput", "preview", "imageStatus",
+    "predicted", "actual", "calibrate", "saveCalibration",
+    "calibrationStatus", "clearHistory", "history"
+  ];
 
-const defaults = {
-  profile: "custom",
-  shot: "normal",
-  distance: 250,
-  club: 230,
-  shotFactor: 100,
-  wind: 3,
-  windDir: "head",
-  windAngle: 0,
-  elevation: 0,
-  lieAngle: 0,
-  calibration: 0,
-  tolerance: 1
-};
+  const missing = ids.filter(id => !$(id));
 
-const num = id => Number($(id).value);
-
-const fmt = n =>
-  `${n >= 0 ? "+" : ""}${n.toFixed(2)} y`;
-
-let history = JSON.parse(
-  localStorage.getItem("pangyaHistory") || "[]"
-);
-
-// ===================================
-// MAIN CALCULATION
-// ===================================
-
-function calculate() {
-
-  const distance = num("distance");
-  const club = num("club");
-  const shotFactor = num("shotFactor");
-
-  const wind = num("wind");
-  const angle = num("windAngle");
-  const elevation = num("elevation");
-
-  const calibration = num("calibration");
-  const lie = num("lieAngle");
-
-  if (
-    !(distance > 0) ||
-    !(club > 0) ||
-    !(shotFactor > 0)
-  ) {
-    $("explanation").textContent =
-      "กรุณากรอกระยะหลุม ระยะไม้ และพลังพื้นฐานให้มากกว่า 0";
+  if (missing.length) {
+    console.error("HTML elements missing:", missing);
+    alert("พบ ID ที่ขาดใน HTML: " + missing.join(", "));
     return;
   }
 
-  // แบบจำลองลมเบื้องต้น
-  const radians = angle * Math.PI / 180;
+  const HISTORY_KEY = "pangya_ultimate_history_v1";
+  const CAL_KEY = "pangya_ultimate_calibration_v1";
 
-  let alongWind = wind * Math.cos(radians);
+  let history = [];
+  let lastResult = null;
 
-  if ($("windDir").value === "head") {
-    alongWind = -Math.abs(alongWind);
+  function loadHistory() {
+    try {
+      const data = JSON.parse(
+        localStorage.getItem(HISTORY_KEY) || "[]"
+      );
+      history = Array.isArray(data) ? data : [];
+    } catch (error) {
+      console.error(error);
+      history = [];
+    }
   }
 
-  if ($("windDir").value === "tail") {
-    alongWind = Math.abs(alongWind);
+  function saveHistory() {
+    try {
+      localStorage.setItem(
+        HISTORY_KEY,
+        JSON.stringify(history)
+      );
+    } catch (error) {
+      console.error("Cannot save history:", error);
+    }
   }
 
-  if ($("windDir").value === "cross") {
-    alongWind = 0;
+  function getNumber(id) {
+    const value = $(id).value.trim();
+
+    if (value === "") return NaN;
+
+    return Number(value);
   }
 
-  // ค่าสัมประสิทธิ์เป็นค่าเริ่มต้น
-  // ไม่ใช่สูตรทางการของเกม
-
-  const windCoefficient =
-    $("shot").value === "putt" ? 0.15 : 1.6;
-
-  const windAdj =
-    alongWind * windCoefficient;
-
-  // ชดเชยระดับความสูง
-
-  const elevationCoefficient =
-    $("shot").value === "putt" ? 0.25 : 1.0;
-
-  const elevAdj =
-    -elevation * elevationCoefficient;
-
-  // ชดเชยมุมพื้น
-
-  const lieAdj =
-    Math.sin(lie * Math.PI / 180) *
-    Math.min(distance, club) * 0.04;
-
-  // ระยะเป้าหมายหลังปรับ
-
-  const target =
-    distance - windAdj - elevAdj - lieAdj;
-
-  // ระยะไม้หลังปรับค่าชดเชย
-
-  const effective =
-    club *
-    (shotFactor / 100) *
-    (1 + calibration / 100);
-
-  // คำนวณเปอร์เซ็นต์พลังตี
-
-  const power =
-    target / effective * 100;
-
-  // แสดงผล
-
-  $("powerResult").textContent =
-    `${power.toFixed(1)}%`;
-
-  $("windAdj").textContent =
-    fmt(windAdj);
-
-  $("elevAdj").textContent =
-    fmt(elevAdj);
-
-  $("target").textContent =
-    `${target.toFixed(2)} y`;
-
-  $("effective").textContent =
-    `${effective.toFixed(2)} y`;
-
-  const tolerance = num("tolerance");
-
-  let message;
-
-  if (power > 100) {
-    message =
-      "เกิน 100% ของระยะไม้ที่ระบุ อาจต้องเลือกไม้หรือท่าตีอื่น";
-  } else if (power < 0) {
-    message =
-      "ค่าติดลบ กรุณาตรวจสอบทิศลมและระดับความสูง";
-  } else {
-    const margin =
-      tolerance / effective * 100;
-
-    message =
-      `ช่วงพลังตีเป้าหมายประมาณ ${
-        Math.max(0, power - margin).toFixed(1)
-      }–${
-        (power + margin).toFixed(1)
-      }%`;
+  function fmt(value, digits = 2) {
+    return Number(value).toFixed(digits);
   }
 
-  $("explanation").textContent =
-    `${message}. แบบจำลองนี้ใช้ค่าลม ${windAdj.toFixed(2)}y, ` +
-    `ความสูง ${elevAdj.toFixed(2)}y และพื้น ${lieAdj.toFixed(2)}y; ` +
-    `ช็อต ${$("shot").selectedOptions[0].text}`;
+  function message(text, color = "") {
+    $("explanation").textContent = text;
+    $("explanation").style.color = color;
+  }
 
-  // บันทึกประวัติ
+  function renderHistory() {
+    const box = $("history");
+    box.replaceChildren();
 
-  const record = {
-    time: new Date().toLocaleString(),
-    profile: $("profile").value,
-    shot: $("shot").value,
-    distance: distance,
-    power: power.toFixed(1)
-  };
+    if (history.length === 0) {
+      box.textContent = "ยังไม่มีประวัติ";
+      return;
+    }
 
-  history.unshift(record);
+    history.slice(0, 20).forEach(item => {
+      const row = document.createElement("div");
+      row.className = "history-item";
 
-  history = history.slice(0, 12);
+      const title = document.createElement("b");
+      title.textContent = `พลังตี ${item.power}%`;
 
-  localStorage.setItem(
-    "pangyaHistory",
-    JSON.stringify(history)
-  );
+      const detail = document.createElement("div");
+      detail.textContent =
+        `ระยะ ${item.distance}y | ไม้ ${item.club}y | ` +
+        `${item.shot} | ${item.profile}`;
 
-  renderHistory();
-}
+      const date = document.createElement("small");
+      date.textContent = item.date;
 
-// ===================================
-// HISTORY
-// ===================================
+      row.append(title, detail, date);
+      box.appendChild(row);
+    });
+  }
 
-function renderHistory() {
+  function validate() {
+    const fields = [
+      "distance", "club", "shotFactor", "wind",
+      "windAngle", "elevation", "lieAngle",
+      "calibration", "tolerance"
+    ];
 
-  $("history").innerHTML = history.length
-    ? history.map(x => `
-      <div class="history-row">
-        ${escapeHtml(x.time)}
-        · ${escapeHtml(x.profile)}
-        / ${escapeHtml(x.shot)}
-        · ${x.distance}y
-        → <b>${x.power}%</b>
-      </div>
-    `).join("")
-    : "ยังไม่มีประวัติ";
-}
+    for (const id of fields) {
+      const value = getNumber(id);
 
-// ป้องกันข้อความ HTML ที่มาจากข้อมูลประวัติ
+      if (!Number.isFinite(value)) {
+        throw new Error("กรุณากรอกตัวเลขให้ครบทุกช่อง");
+      }
+    }
 
-function escapeHtml(s) {
+    const distance = getNumber("distance");
+    const club = getNumber("club");
+    const shotFactor = getNumber("shotFactor");
+    const wind = getNumber("wind");
+    const angle = getNumber("windAngle");
+    const calibration = getNumber("calibration");
+    const tolerance = getNumber("tolerance");
 
-  return String(s).replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[c]));
-}
+    if (distance <= 0) {
+      throw new Error("ระยะถึงหลุมต้องมากกว่า 0");
+    }
 
-// ===================================
-// BUTTON EVENTS
-// ===================================
+    if (club <= 0 || shotFactor <= 0) {
+      throw new Error("ระยะไม้และพลังพื้นฐานต้องมากกว่า 0");
+    }
 
-$("calculate").addEventListener(
-  "click",
-  calculate
-);
+    if (wind < 0) {
+      throw new Error("แรงลมต้องไม่ติดลบ");
+    }
 
-// คืนค่าเริ่มต้น
+    if (angle < -180 || angle > 180) {
+      throw new Error("มุมลมต้องอยู่ระหว่าง -180 ถึง 180");
+    }
 
-$("reset").addEventListener("click", () => {
+    if (calibration < -90 || calibration > 100) {
+      throw new Error("ค่าชดเชยต้องอยู่ระหว่าง -90 ถึง 100%");
+    }
 
-  fields.forEach(k => {
-    $(k).value = defaults[k];
-  });
+    if (tolerance < 0) {
+      throw new Error("ค่าความคลาดเคลื่อนต้องไม่ติดลบ");
+    }
 
-  $("powerResult").textContent = "—";
+    return {
+      distance,
+      club,
+      shotFactor,
+      wind,
+      angle,
+      elevation: getNumber("elevation"),
+      lie: getNumber("lieAngle"),
+      calibration,
+      tolerance
+    };
+  }
 
-  [
-    "windAdj",
-    "elevAdj",
-    "target",
-    "effective"
-  ].forEach(k => {
-    $(k).textContent = "—";
-  });
+  function calculate() {
+    try {
+      const v = validate();
 
-  $("explanation").textContent =
-    "กรอกค่าจากหน้าจอเกม แล้วกดคำนวณ";
-});
+      /*
+       * Experimental model:
+       * Angle is measured from the line to the hole.
+       * windDir determines whether wind is headwind or tailwind.
+       * Crosswind contributes only a small configurable estimate.
+       *
+       * These coefficients are placeholders, not official PangYa physics.
+       */
 
-// ===================================
-// CALIBRATION
-// ===================================
+      const radians = v.angle * Math.PI / 180;
 
-$("calibrate").addEventListener("click", () => {
+      let windSign = 1;
 
-  const predicted = num("predicted");
-  const actual = num("actual");
+      if ($("windDir").value === "tail") {
+        windSign = -1;
+      } else if ($("windDir").value === "cross") {
+        windSign = 0;
+      }
 
-  if (!(predicted > 0 && actual > 0)) {
+      const windLongitudinal =
+        v.wind * Math.cos(radians) * windSign;
+
+      const windAdjustment =
+        windLongitudinal * 0.6;
+
+      const crosswindAdjustment =
+        $("windDir").value === "cross"
+          ? v.wind * Math.abs(Math.sin(radians)) * 0.1
+          : 0;
+
+      const totalWindAdjustment =
+        windAdjustment + crosswindAdjustment;
+
+      // Experimental elevation conversion.
+      const elevationAdjustment =
+        v.elevation * 0.1;
+
+      // Experimental lie angle effect.
+      const lieAdjustment =
+        Math.tan(v.lie * Math.PI / 180) * v.distance * 0.02;
+
+      let effectiveDistance =
+        v.distance +
+        totalWindAdjustment +
+        elevationAdjustment +
+        lieAdjustment;
+
+      if ($("shot").value === "putt") {
+        // Putt uses the same base model until separately calibrated.
+        effectiveDistance = Math.max(0, effectiveDistance);
+      }
+
+      const targetPower =
+        (effectiveDistance / v.club) *
+        v.shotFactor *
+        (1 + v.calibration / 100);
+
+      if (!Number.isFinite(targetPower)) {
+        throw new Error("ไม่สามารถคำนวณผลลัพธ์ได้");
+      }
+
+      const result = {
+        power: targetPower,
+        wind: totalWindAdjustment,
+        elevation: elevationAdjustment,
+        target: effectiveDistance,
+        effective: v.club,
+        tolerance: v.tolerance
+      };
+
+      lastResult = result;
+
+      $("powerResult").textContent =
+        fmt(result.power) + "%";
+
+      $("windAdj").textContent =
+        (result.wind >= 0 ? "+" : "") +
+        fmt(result.wind) + " y";
+
+      $("elevAdj").textContent =
+        (result.elevation >= 0 ? "+" : "") +
+        fmt(result.elevation) + " y";
+
+      $("target").textContent =
+        fmt(result.target) + " y";
+
+      $("effective").textContent =
+        fmt(result.effective) + " y";
+
+      message(
+        `ผลประมาณการ: ${fmt(result.power)}% | ` +
+        `ช่วงคลาดเคลื่อนระยะ ±${fmt(v.tolerance)}y`,
+        "#a8e6b0"
+      );
+
+      history.unshift({
+        power: fmt(result.power),
+        distance: fmt(v.distance),
+        club: fmt(v.club),
+        shot: $("shot").value,
+        profile: $("profile").value,
+        date: new Date().toLocaleString("th-TH")
+      });
+
+      history = history.slice(0, 20);
+
+      saveHistory();
+      renderHistory();
+
+    } catch (error) {
+      message(error.message, "#ff8b8b");
+    }
+  }
+
+  function reset() {
+    $("profile").value = "custom";
+    $("shot").value = "normal";
+    $("distance").value = 250;
+    $("club").value = 230;
+    $("shotFactor").value = 100;
+    $("wind").value = 3;
+    $("windDir").value = "head";
+    $("windAngle").value = 0;
+    $("elevation").value = 0;
+    $("lieAngle").value = 0;
+    $("calibration").value = 0;
+    $("tolerance").value = 1;
+
+    $("powerResult").textContent = "—";
+    $("windAdj").textContent = "—";
+    $("elevAdj").textContent = "—";
+    $("target").textContent = "—";
+    $("effective").textContent = "—";
+
+    lastResult = null;
+
+    message("กรอกค่าจากหน้าจอเกม แล้วกดคำนวณ");
+  }
+
+  function calibrate() {
+    const predicted = getNumber("predicted");
+    const actual = getNumber("actual");
+
+    if (!Number.isFinite(predicted) ||
+        !Number.isFinite(actual) ||
+        predicted <= 0 ||
+        actual < 0) {
+      $("calibrationStatus").textContent =
+        "กรุณากรอกระยะคาดการณ์และระยะจริงให้ถูกต้อง";
+      return;
+    }
+
+    /*
+     * Positive correction means the model needs more distance.
+     * Negative correction means the model needs less distance.
+     */
+    const correction =
+      ((actual - predicted) / predicted) * 100;
+
+    if (correction < -90 || correction > 100) {
+      $("calibrationStatus").textContent =
+        "ค่าที่ได้อยู่นอกช่วงที่ระบบรองรับ";
+      return;
+    }
+
+    $("calibration").value = fmt(correction, 2);
 
     $("calibrationStatus").textContent =
-      "กรุณากรอกค่าคาดการณ์และค่าจริงที่มากกว่า 0";
-
-    return;
+      `ค่าชดเชยที่คำนวณได้: ${fmt(correction)}% ` +
+      "กดปุ่มใช้ค่าชดเชยด้านบนเพื่อบันทึก";
   }
 
-  const correction =
-    (actual / predicted - 1) * 100;
+  function saveCalibration() {
+    const value = getNumber("calibration");
 
-  $("calibration").value =
-    correction.toFixed(2);
+    if (!Number.isFinite(value) ||
+        value < -90 ||
+        value > 100) {
+      $("calibrationStatus").textContent =
+        "ค่าชดเชยไม่ถูกต้อง";
+      return;
+    }
 
-  $("calibrationStatus").textContent =
-    `ค่าชดเชยที่คำนวณได้: ${correction.toFixed(2)}% ` +
-    "(จากตัวอย่างหนึ่งครั้ง ควรทดสอบซ้ำหลายช็อต)";
-});
+    try {
+      localStorage.setItem(CAL_KEY, String(value));
+      $("calibrationStatus").textContent =
+        `บันทึกค่าชดเชย ${fmt(value)}% แล้ว`;
+    } catch (error) {
+      $("calibrationStatus").textContent =
+        "ไม่สามารถบันทึกข้อมูลในอุปกรณ์นี้ได้";
+    }
+  }
 
-// ใช้ค่าชดเชย
+  function loadCalibration() {
+    try {
+      const saved = localStorage.getItem(CAL_KEY);
 
-$("saveCalibration").addEventListener("click", () => {
+      if (saved !== null) {
+        const value = Number(saved);
 
-  $("calibrationStatus").textContent =
-    `ตั้งค่าชดเชย ${num("calibration").toFixed(2)}% แล้ว ` +
-    "กดคำนวณช็อตเพื่อใช้ค่าใหม่";
-});
+        if (Number.isFinite(value) &&
+            value >= -90 &&
+            value <= 100) {
+          $("calibration").value = value;
+        }
+      }
+    } catch (error) {
+      console.error("Calibration load error:", error);
+    }
+  }
 
-// ===================================
-// CLEAR HISTORY
-// ===================================
+  function previewImage(event) {
+    const file = event.target.files &&
+      event.target.files[0];
 
-$("clearHistory").addEventListener("click", () => {
+    if (!file) return;
 
-  history = [];
+    if (!file.type.startsWith("image/")) {
+      $("imageStatus").textContent =
+        "กรุณาเลือกไฟล์ภาพเท่านั้น";
+      return;
+    }
 
-  localStorage.removeItem("pangyaHistory");
+    const reader = new FileReader();
 
+    reader.onload = function () {
+      $("preview").src = reader.result;
+      $("preview").hidden = false;
+
+      $("imageStatus").textContent =
+        "เปิดภาพสำเร็จ — กรุณาอ่านค่าจาก HUD แล้วกรอกข้อมูลด้วยตนเอง";
+    };
+
+    reader.onerror = function () {
+      $("imageStatus").textContent =
+        "ไม่สามารถอ่านไฟล์ภาพได้";
+    };
+
+    reader.readAsDataURL(file);
+  }
+
+  $("calculate").addEventListener("click", calculate);
+  $("reset").addEventListener("click", reset);
+  $("calibrate").addEventListener("click", calibrate);
+  $("saveCalibration").addEventListener("click", saveCalibration);
+
+  $("clearHistory").addEventListener("click", () => {
+    history = [];
+    saveHistory();
+    renderHistory();
+  });
+
+  $("imageInput").addEventListener("change", previewImage);
+
+  loadHistory();
+  loadCalibration();
   renderHistory();
+
+  console.log("PANGYA ULTIMATE CALCULATOR READY");
 });
-
-// ===================================
-// IMAGE PREVIEW
-// ===================================
-
-$("imageInput").addEventListener("change", e => {
-
-  const file = e.target.files[0];
-
-  if (!file) return;
-
-  if (!file.type.startsWith("image/")) {
-
-    $("imageStatus").textContent =
-      "ไฟล์ที่เลือกไม่ใช่รูปภาพ";
-
-    return;
-  }
-
-  const reader = new FileReader();
-
-  reader.onload = () => {
-
-    $("preview").src = reader.result;
-
-    $("preview").hidden = false;
-
-    $("imageStatus").textContent =
-      `โหลดภาพแล้ว: ${file.name} · โปรดอ่านค่าจาก HUD และกรอกช่องคำนวณด้วยตนเอง`;
-  };
-
-  reader.readAsDataURL(file);
-});
-
-// ===================================
-// INITIALIZE
-// ===================================
-
-renderHistory();
