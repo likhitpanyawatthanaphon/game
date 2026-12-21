@@ -1,227 +1,56 @@
 
-<!doctype html>
-<html lang="th">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#102d3b">
-  <title>PANGYA ULTIMATE CALCULATOR</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
+<label>ทิศทางลมเทียบแนวไปหลุม</label>
 
-<header class="hero">
-  <div class="brand">⛳ PANGYA <span>ULTIMATE</span></div>
-  <p>เครื่องมือช่วยคำนวณระยะตี • ลม • ระดับความสูง • มุม • พัตต์</p>
-  <div class="notice">
-    โหมดทดลอง: สูตรตั้งต้นเป็นแบบจำลองที่ปรับเทียบได้
-    ไม่ใช่สูตรทางการของ PangYa และผลลัพธ์ต้องตรวจสอบกับเกมจริง
+<div class="wind-compass">
+  <div class="compass-dial" id="compassDial">
+    <span class="compass-north">0°</span>
+    <span class="compass-east">90°</span>
+    <span class="compass-south">180°</span>
+    <span class="compass-west">270°</span>
+
+    <svg viewBox="0 0 200 200" class="compass-svg">
+      <circle cx="100" cy="100" r="91"
+        class="compass-ring"/>
+      <circle cx="100" cy="100" r="72"
+        class="compass-inner-ring"/>
+
+      <g class="compass-ticks" stroke="#8ba4a9">
+        <path d="M100 9 V19"/>
+        <path d="M191 100 H181"/>
+        <path d="M100 191 V181"/>
+        <path d="M9 100 H19"/>
+      </g>
+
+      <g id="windNeedle">
+        <path d="M100 25 L88 105 L100 94 L112 105 Z"
+          fill="#e65353"/>
+        <path d="M100 175 L88 95 L100 106 L112 95 Z"
+          fill="#087e72"/>
+      </g>
+
+      <circle cx="100" cy="100" r="7"
+        fill="#17313d" stroke="white" stroke-width="2"/>
+    </svg>
   </div>
-</header>
 
-<main class="layout">
+  <div class="wind-readout">
+    <strong id="windDegreeDisplay">0°</strong>
+    <span id="windDirectionText">ลมพัดไปทางหลุม</span>
+  </div>
 
-  <section class="panel">
-    <div class="section-head">
-      <h1>เครื่องคำนวณช็อต</h1>
-      <span class="tag">MANUAL + SCREENSHOT</span>
-    </div>
+  <label for="windAngle">ปรับองศาลม (0–359°)</label>
+  <input id="windAngle" type="range"
+    min="0" max="359" step="1" value="0">
 
-    <div class="grid">
+  <div class="wind-number-row">
+    <input id="windAngleNumber" type="number"
+      min="0" max="359" step="1" value="0"
+      inputmode="numeric">
+    <span>องศา</span>
+  </div>
 
-      <label>โปรไฟล์เกม
-        <select id="profile">
-          <option value="custom">กำหนดเอง / ยังไม่ทราบเวอร์ชัน</option>
-          <option value="pc">PC Classic</option>
-          <option value="mobile">Mobile</option>
-        </select>
-      </label>
-
-      <label>ประเภทการตี
-        <select id="shot">
-          <option value="normal">Normal</option>
-          <option value="tomahawk">Tomahawk</option>
-          <option value="cobra">Cobra</option>
-          <option value="spike">Spike</option>
-          <option value="putt">Putt</option>
-        </select>
-      </label>
-
-      <label>ระยะถึงหลุม (y)
-        <input id="distance" type="number" min="0" step="0.1" value="250">
-      </label>
-
-      <label>ระยะไม้ที่ 100% (y)
-        <input id="club" type="number" min="1" step="0.1" value="230">
-      </label>
-
-      <label>พลังพื้นฐานของช็อต (%)
-        <input id="shotFactor" type="number" min="1" step="0.1" value="100">
-        <small>ใส่ค่าจากการทดสอบของช็อต/ไม้ที่เลือก</small>
-      </label>
-
-      <label>แรงลม (m/s)
-        <input id="wind" type="number" min="0" step="0.1" value="3">
-      </label>
-
-      <label>ทิศลมเทียบแนวไปหลุม
-        <select id="windDir">
-          <option value="head">ต้านลม</option>
-          <option value="tail">ตามลม</option>
-          <option value="cross">ลมขวาง</option>
-        </select>
-      </label>
-
-      <label>มุมลมจากแนวไปหลุม (องศา)
-        <input id="windAngle" type="number" min="-180" max="180" step="1" value="0">
-        <small>0 = ลมตามแนว, 90 = ลมขวาง</small>
-      </label>
-
-      <label>ระดับหลุมเทียบลูก (m)
-        <input id="elevation" type="number" step="0.1" value="0">
-        <small>ค่าบวก = หลุมสูงกว่า ค่าลบ = หลุมต่ำกว่า</small>
-      </label>
-
-      <label>มุมพื้น/แนวตี (องศา)
-        <input id="lieAngle" type="number" step="0.1" value="0">
-      </label>
-
-      <label>ค่าชดเชยระยะจากการทดสอบ (%)
-        <input id="calibration" type="number" step="0.1" value="0">
-      </label>
-
-      <label>ความคลาดเคลื่อนที่ยอมรับ (y)
-        <input id="tolerance" type="number" min="0" step="0.1" value="1">
-      </label>
-
-    </div>
-
-    <div class="actions">
-      <button id="calculate" class="primary">คำนวณช็อต</button>
-      <button id="reset" class="secondary">คืนค่าเริ่มต้น</button>
-    </div>
-  </section>
-
-  <section class="panel result-panel">
-    <div class="section-head">
-      <h2>ผลคำนวณ</h2>
-      <span class="tag green">LIVE MODEL</span>
-    </div>
-
-    <div class="big-result">
-      <strong id="powerResult">—</strong>
-      <span>พลังตีที่แนะนำ (%)</span>
-    </div>
-
-    <div class="result-grid">
-      <div>
-        <small>ระยะชดเชยลม</small>
-        <b id="windAdj">—</b>
-      </div>
-
-      <div>
-        <small>ระยะชดเชยความสูง</small>
-        <b id="elevAdj">—</b>
-      </div>
-
-      <div>
-        <small>ระยะเป้าหมายหลังปรับ</small>
-        <b id="target">—</b>
-      </div>
-
-      <div>
-        <small>กำลังระยะไม้หลังปรับ</small>
-        <b id="effective">—</b>
-      </div>
-    </div>
-
-    <p id="explanation" class="explanation">
-      กรอกค่าจากหน้าจอเกม แล้วกดคำนวณ
-    </p>
-
-    <div class="warning">
-      <b>ข้อควรระวัง:</b>
-      ยังไม่ควรใช้ผลนี้เป็นค่าตีจริงแบบรับประกัน
-      สูตรลม ความสูง และท่าพิเศษแตกต่างกันตามเวอร์ชัน
-      สนาม ไม้ และค่าสเตตัส ต้องสอบเทียบจากช็อตจริง
-    </div>
-  </section>
-
-  <section class="panel">
-    <div class="section-head">
-      <h2>วิเคราะห์จากภาพหน้าจอ</h2>
-      <span class="tag">IMAGE ASSIST</span>
-    </div>
-
-    <p class="muted">
-      เลือกภาพหน้าจอเกมเพื่อดูภาพและกรอกค่าที่อ่านได้จาก HUD
-    </p>
-
-    <label class="upload">
-      เลือกรูปภาพเกม
-      <input id="imageInput" type="file" accept="image/*">
-    </label>
-
-    <img id="preview" alt="ตัวอย่างภาพหน้าจอเกม" hidden>
-
-    <p id="imageStatus" class="muted">
-      ยังไม่ได้เลือกรูปภาพ
-    </p>
-
-    <p class="small-note">
-      รุ่นนี้ยังไม่มี OCR อัตโนมัติ
-      จึงไม่อ่านตัวเลขจากภาพเอง
-      สามารถดูภาพแล้วกรอกค่าด้านบนได้
-    </p>
-  </section>
-
-  <section class="panel">
-    <div class="section-head">
-      <h2>สอบเทียบสูตรจากผลจริง</h2>
-      <span class="tag">CALIBRATION</span>
-    </div>
-
-    <p class="muted">
-      บันทึกระยะที่คำนวณได้เทียบกับระยะที่ลูกเดินทางจริง
-      แล้วระบบจะคำนวณค่าชดเชยให้ใช้ครั้งถัดไป
-    </p>
-
-    <div class="grid two">
-      <label>ระยะคาดการณ์ (y)
-        <input id="predicted" type="number" step="0.1" placeholder="เช่น 230">
-      </label>
-
-      <label>ระยะที่เกิดขึ้นจริง (y)
-        <input id="actual" type="number" step="0.1" placeholder="เช่น 224">
-      </label>
-    </div>
-
-    <div class="actions">
-      <button id="calibrate" class="primary">คำนวณค่าชดเชย</button>
-      <button id="saveCalibration" class="secondary">ใช้ค่าชดเชยด้านบน</button>
-    </div>
-
-    <p id="calibrationStatus" class="muted">
-      ค่าชดเชยปัจจุบัน: 0%
-    </p>
-
-    <div class="history-head">
-      <b>ประวัติการคำนวณในเครื่องนี้</b>
-      <button id="clearHistory" class="text-button">ล้างประวัติ</button>
-    </div>
-
-    <div id="history" class="history">
-      ยังไม่มีประวัติ
-    </div>
-  </section>
-
-</main>
-
-<footer>
-  Fan-made utility • ไม่ใช่ผลิตภัณฑ์ทางการของ PangYa
-  • ไม่มีการเชื่อมต่อหรือแก้ไขไฟล์เกม
-</footer>
-
-<script src="app.js"></script>
-</body>
-</html>
+  <p class="small-note">
+    แตะหรือหมุนหน้าปัดเพื่อกำหนดทิศลม
+    หรือเลื่อนแถบเพื่อปรับองศา
+  </p>
+</div>
