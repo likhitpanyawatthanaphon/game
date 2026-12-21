@@ -4,36 +4,156 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const ids = [
     "profile", "shot", "distance", "club", "shotFactor",
-    "wind", "windDir", "windAngle", "elevation", "lieAngle",
-    "calibration", "tolerance", "calculate", "reset",
-    "powerResult", "windAdj", "elevAdj", "target", "effective",
-    "explanation", "imageInput", "preview", "imageStatus",
-    "predicted", "actual", "calibrate", "saveCalibration",
-    "calibrationStatus", "clearHistory", "history"
+    "wind", "windAngle", "windAngleNumber",
+    "elevation", "lieAngle", "calibration", "tolerance",
+    "calculate", "reset", "powerResult", "windAdj",
+    "elevAdj", "target", "effective", "explanation",
+    "imageInput", "preview", "imageStatus", "predicted",
+    "actual", "calibrate", "saveCalibration",
+    "calibrationStatus", "clearHistory", "history",
+    "compassDial", "windNeedle", "windDegreeDisplay",
+    "windDirectionText"
   ];
 
   const missing = ids.filter(id => !$(id));
 
   if (missing.length) {
-    console.error("HTML elements missing:", missing);
-    alert("พบ ID ที่ขาดใน HTML: " + missing.join(", "));
+    console.error("Missing HTML IDs:", missing);
+    alert("พบองค์ประกอบ HTML ที่ขาด: " + missing.join(", "));
     return;
   }
 
-  const HISTORY_KEY = "pangya_ultimate_history_v1";
-  const CAL_KEY = "pangya_ultimate_calibration_v1";
+  const HISTORY_KEY = "pangya_history_v2";
+  const CAL_KEY = "pangya_calibration_v2";
 
   let history = [];
   let lastResult = null;
+  let dragging = false;
+
+  function number(id) {
+    return Number($(id).value);
+  }
+
+  function fmt(value) {
+    return Number(value).toFixed(2);
+  }
+
+  function setMessage(text, color = "#526b73") {
+    $("explanation").textContent = text;
+    $("explanation").style.color = color;
+  }
+
+  // -------------------------
+  // WIND COMPASS
+  // -------------------------
+
+  function normalizeAngle(value) {
+    return ((value % 360) + 360) % 360;
+  }
+
+  function directionName(angle) {
+    if (angle < 22.5 || angle >= 337.5)
+      return "ลมพัดไปทางหลุม";
+
+    if (angle < 67.5) return "ลมเฉียงขวา";
+    if (angle < 112.5) return "ลมขวางจากด้านข้าง";
+    if (angle < 157.5) return "ลมเฉียงต้าน";
+
+    if (angle < 202.5)
+      return "ลมพัดสวนทางหลุม";
+
+    if (angle < 247.5) return "ลมเฉียงต้านอีกด้าน";
+    if (angle < 292.5) return "ลมขวางจากอีกด้าน";
+
+    return "ลมเฉียงขวาอีกด้าน";
+  }
+
+  function updateCompass(value) {
+    const angle = normalizeAngle(Number(value) || 0);
+
+    $("windAngle").value = Math.round(angle);
+    $("windAngleNumber").value = Math.round(angle);
+
+    $("windNeedle").style.transform =
+      `rotate(${angle}deg)`;
+
+    $("windDegreeDisplay").textContent =
+      Math.round(angle) + "°";
+
+    $("windDirectionText").textContent =
+      directionName(angle);
+  }
+
+  function angleFromPointer(event) {
+    const rect = $("compassDial").getBoundingClientRect();
+
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+
+    const dx = event.clientX - centerX;
+    const dy = event.clientY - centerY;
+
+    const angle = Math.atan2(dx, -dy) * 180 / Math.PI;
+
+    return normalizeAngle(Math.round(angle));
+  }
+
+  $("compassDial").addEventListener("pointerdown", event => {
+    dragging = true;
+
+    $("compassDial").setPointerCapture(event.pointerId);
+    updateCompass(angleFromPointer(event));
+  });
+
+  $("compassDial").addEventListener("pointermove", event => {
+    if (!dragging) return;
+    updateCompass(angleFromPointer(event));
+  });
+
+  $("compassDial").addEventListener("pointerup", () => {
+    dragging = false;
+  });
+
+  $("compassDial").addEventListener("pointercancel", () => {
+    dragging = false;
+  });
+
+  $("windAngle").addEventListener("input", event => {
+    updateCompass(event.target.value);
+  });
+
+  $("windAngleNumber").addEventListener("input", event => {
+    const value = Number(event.target.value);
+
+    if (Number.isFinite(value) &&
+        value >= 0 && value <= 359) {
+      updateCompass(value);
+    }
+  });
+
+  $("windAngleNumber").addEventListener("change", () => {
+    const value = number("windAngleNumber");
+
+    if (!Number.isFinite(value) ||
+        value < 0 || value > 359) {
+      updateCompass(0);
+    } else {
+      updateCompass(value);
+    }
+  });
+
+  // -------------------------
+  // HISTORY
+  // -------------------------
 
   function loadHistory() {
     try {
-      const data = JSON.parse(
+      const saved = JSON.parse(
         localStorage.getItem(HISTORY_KEY) || "[]"
       );
-      history = Array.isArray(data) ? data : [];
-    } catch (error) {
-      console.error(error);
+
+      history = Array.isArray(saved) ? saved : [];
+    } catch {
       history = [];
     }
   }
@@ -45,39 +165,22 @@ document.addEventListener("DOMContentLoaded", () => {
         JSON.stringify(history)
       );
     } catch (error) {
-      console.error("Cannot save history:", error);
+      console.error("History save error:", error);
     }
-  }
-
-  function getNumber(id) {
-    const value = $(id).value.trim();
-
-    if (value === "") return NaN;
-
-    return Number(value);
-  }
-
-  function fmt(value, digits = 2) {
-    return Number(value).toFixed(digits);
-  }
-
-  function message(text, color = "") {
-    $("explanation").textContent = text;
-    $("explanation").style.color = color;
   }
 
   function renderHistory() {
     const box = $("history");
     box.replaceChildren();
 
-    if (history.length === 0) {
+    if (!history.length) {
       box.textContent = "ยังไม่มีประวัติ";
       return;
     }
 
     history.slice(0, 20).forEach(item => {
       const row = document.createElement("div");
-      row.className = "history-item";
+      row.className = "history-row";
 
       const title = document.createElement("b");
       title.textContent = `พลังตี ${item.power}%`;
@@ -85,7 +188,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const detail = document.createElement("div");
       detail.textContent =
         `ระยะ ${item.distance}y | ไม้ ${item.club}y | ` +
-        `${item.shot} | ${item.profile}`;
+        `ลม ${item.wind} m/s | ${item.angle}°`;
 
       const date = document.createElement("small");
       date.textContent = item.date;
@@ -95,183 +198,161 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  function validate() {
-    const fields = [
-      "distance", "club", "shotFactor", "wind",
-      "windAngle", "elevation", "lieAngle",
-      "calibration", "tolerance"
-    ];
+  // -------------------------
+  // VALIDATION
+  // -------------------------
 
-    for (const id of fields) {
-      const value = getNumber(id);
+  function readInputs() {
+    const data = {
+      distance: number("distance"),
+      club: number("club"),
+      shotFactor: number("shotFactor"),
+      wind: number("wind"),
+      angle: number("windAngle"),
+      elevation: number("elevation"),
+      lie: number("lieAngle"),
+      calibration: number("calibration"),
+      tolerance: number("tolerance")
+    };
 
+    for (const [key, value] of Object.entries(data)) {
       if (!Number.isFinite(value)) {
-        throw new Error("กรุณากรอกตัวเลขให้ครบทุกช่อง");
+        throw new Error("กรุณากรอกข้อมูลตัวเลขให้ครบ");
       }
     }
 
-    const distance = getNumber("distance");
-    const club = getNumber("club");
-    const shotFactor = getNumber("shotFactor");
-    const wind = getNumber("wind");
-    const angle = getNumber("windAngle");
-    const calibration = getNumber("calibration");
-    const tolerance = getNumber("tolerance");
-
-    if (distance <= 0) {
-      throw new Error("ระยะถึงหลุมต้องมากกว่า 0");
+    if (data.distance <= 0 || data.club <= 0 ||
+        data.shotFactor <= 0) {
+      throw new Error(
+        "ระยะหลุม ระยะไม้ และพลังพื้นฐานต้องมากกว่า 0"
+      );
     }
 
-    if (club <= 0 || shotFactor <= 0) {
-      throw new Error("ระยะไม้และพลังพื้นฐานต้องมากกว่า 0");
-    }
-
-    if (wind < 0) {
+    if (data.wind < 0) {
       throw new Error("แรงลมต้องไม่ติดลบ");
     }
 
-    if (angle < -180 || angle > 180) {
-      throw new Error("มุมลมต้องอยู่ระหว่าง -180 ถึง 180");
+    if (data.angle < 0 || data.angle > 359) {
+      throw new Error("องศาลมต้องอยู่ระหว่าง 0–359");
     }
 
-    if (calibration < -90 || calibration > 100) {
+    if (data.calibration < -90 ||
+        data.calibration > 100) {
       throw new Error("ค่าชดเชยต้องอยู่ระหว่าง -90 ถึง 100%");
     }
 
-    if (tolerance < 0) {
+    if (data.tolerance < 0) {
       throw new Error("ค่าความคลาดเคลื่อนต้องไม่ติดลบ");
     }
 
-    return {
-      distance,
-      club,
-      shotFactor,
-      wind,
-      angle,
-      elevation: getNumber("elevation"),
-      lie: getNumber("lieAngle"),
-      calibration,
-      tolerance
-    };
+    return data;
   }
+
+  // -------------------------
+  // CALCULATION
+  // -------------------------
 
   function calculate() {
     try {
-      const v = validate();
-
-      /*
-       * Experimental model:
-       * Angle is measured from the line to the hole.
-       * windDir determines whether wind is headwind or tailwind.
-       * Crosswind contributes only a small configurable estimate.
-       *
-       * These coefficients are placeholders, not official PangYa physics.
-       */
+      const v = readInputs();
 
       const radians = v.angle * Math.PI / 180;
 
-      let windSign = 1;
-
-      if ($("windDir").value === "tail") {
-        windSign = -1;
-      } else if ($("windDir").value === "cross") {
-        windSign = 0;
-      }
-
-      const windLongitudinal =
-        v.wind * Math.cos(radians) * windSign;
+      /*
+       * Experimental model.
+       * 0 degrees = tailwind.
+       * 180 degrees = headwind.
+       * 90 and 270 degrees = crosswind.
+       *
+       * Coefficient 0.6 is a placeholder,
+       * not an official PangYa game formula.
+       */
 
       const windAdjustment =
-        windLongitudinal * 0.6;
+        -v.wind * Math.cos(radians) * 0.6;
 
-      const crosswindAdjustment =
-        $("windDir").value === "cross"
-          ? v.wind * Math.abs(Math.sin(radians)) * 0.1
-          : 0;
+      const crosswind =
+        v.wind * Math.sin(radians);
 
-      const totalWindAdjustment =
-        windAdjustment + crosswindAdjustment;
-
-      // Experimental elevation conversion.
+      // Experimental elevation model.
       const elevationAdjustment =
         v.elevation * 0.1;
 
-      // Experimental lie angle effect.
+      // Experimental lie angle model.
       const lieAdjustment =
-        Math.tan(v.lie * Math.PI / 180) * v.distance * 0.02;
+        Math.tan(v.lie * Math.PI / 180) *
+        v.distance * 0.02;
 
-      let effectiveDistance =
+      const target =
         v.distance +
-        totalWindAdjustment +
+        windAdjustment +
         elevationAdjustment +
         lieAdjustment;
 
-      if ($("shot").value === "putt") {
-        // Putt uses the same base model until separately calibrated.
-        effectiveDistance = Math.max(0, effectiveDistance);
+      const correctedDistance =
+        target * (1 + v.calibration / 100);
+
+      const power =
+        (correctedDistance / v.club) *
+        v.shotFactor;
+
+      if (!Number.isFinite(power) || power < 0) {
+        throw new Error("ผลคำนวณไม่ถูกต้อง");
       }
 
-      const targetPower =
-        (effectiveDistance / v.club) *
-        v.shotFactor *
-        (1 + v.calibration / 100);
-
-      if (!Number.isFinite(targetPower)) {
-        throw new Error("ไม่สามารถคำนวณผลลัพธ์ได้");
-      }
-
-      const result = {
-        power: targetPower,
-        wind: totalWindAdjustment,
-        elevation: elevationAdjustment,
-        target: effectiveDistance,
-        effective: v.club,
-        tolerance: v.tolerance
+      lastResult = {
+        power,
+        target,
+        windAdjustment,
+        elevationAdjustment,
+        crosswind
       };
 
-      lastResult = result;
-
       $("powerResult").textContent =
-        fmt(result.power) + "%";
+        fmt(power) + "%";
 
       $("windAdj").textContent =
-        (result.wind >= 0 ? "+" : "") +
-        fmt(result.wind) + " y";
+        (windAdjustment >= 0 ? "+" : "") +
+        fmt(windAdjustment) + " y";
 
       $("elevAdj").textContent =
-        (result.elevation >= 0 ? "+" : "") +
-        fmt(result.elevation) + " y";
+        (elevationAdjustment >= 0 ? "+" : "") +
+        fmt(elevationAdjustment) + " y";
 
       $("target").textContent =
-        fmt(result.target) + " y";
+        fmt(target) + " y";
 
       $("effective").textContent =
-        fmt(result.effective) + " y";
+        fmt(v.club) + " y";
 
-      message(
-        `ผลประมาณการ: ${fmt(result.power)}% | ` +
-        `ช่วงคลาดเคลื่อนระยะ ±${fmt(v.tolerance)}y`,
-        "#a8e6b0"
+      setMessage(
+        `ทิศลม ${v.angle}° | ` +
+        `${directionName(v.angle)} | ` +
+        `องค์ประกอบลมขวาง ${fmt(crosswind)} m/s`,
+        "#087e72"
       );
 
       history.unshift({
-        power: fmt(result.power),
+        power: fmt(power),
         distance: fmt(v.distance),
         club: fmt(v.club),
-        shot: $("shot").value,
-        profile: $("profile").value,
+        wind: fmt(v.wind),
+        angle: v.angle,
         date: new Date().toLocaleString("th-TH")
       });
 
       history = history.slice(0, 20);
-
       saveHistory();
       renderHistory();
 
     } catch (error) {
-      message(error.message, "#ff8b8b");
+      setMessage(error.message, "#c0392b");
     }
   }
+
+  // -------------------------
+  // RESET
+  // -------------------------
 
   function reset() {
     $("profile").value = "custom";
@@ -280,12 +361,12 @@ document.addEventListener("DOMContentLoaded", () => {
     $("club").value = 230;
     $("shotFactor").value = 100;
     $("wind").value = 3;
-    $("windDir").value = "head";
-    $("windAngle").value = 0;
     $("elevation").value = 0;
     $("lieAngle").value = 0;
     $("calibration").value = 0;
     $("tolerance").value = 1;
+
+    updateCompass(0);
 
     $("powerResult").textContent = "—";
     $("windAdj").textContent = "—";
@@ -295,48 +376,46 @@ document.addEventListener("DOMContentLoaded", () => {
 
     lastResult = null;
 
-    message("กรอกค่าจากหน้าจอเกม แล้วกดคำนวณ");
+    setMessage("กรอกค่าจากหน้าจอเกม แล้วกดคำนวณ");
   }
 
+  // -------------------------
+  // CALIBRATION
+  // -------------------------
+
   function calibrate() {
-    const predicted = getNumber("predicted");
-    const actual = getNumber("actual");
+    const predicted = number("predicted");
+    const actual = number("actual");
 
     if (!Number.isFinite(predicted) ||
         !Number.isFinite(actual) ||
-        predicted <= 0 ||
-        actual < 0) {
+        predicted <= 0 || actual < 0) {
       $("calibrationStatus").textContent =
         "กรุณากรอกระยะคาดการณ์และระยะจริงให้ถูกต้อง";
       return;
     }
 
-    /*
-     * Positive correction means the model needs more distance.
-     * Negative correction means the model needs less distance.
-     */
     const correction =
       ((actual - predicted) / predicted) * 100;
 
     if (correction < -90 || correction > 100) {
       $("calibrationStatus").textContent =
-        "ค่าที่ได้อยู่นอกช่วงที่ระบบรองรับ";
+        "ค่าชดเชยอยู่นอกช่วงที่รองรับ";
       return;
     }
 
-    $("calibration").value = fmt(correction, 2);
+    $("calibration").value = fmt(correction);
 
     $("calibrationStatus").textContent =
-      `ค่าชดเชยที่คำนวณได้: ${fmt(correction)}% ` +
-      "กดปุ่มใช้ค่าชดเชยด้านบนเพื่อบันทึก";
+      `ค่าชดเชยที่คำนวณได้ ${fmt(correction)}% ` +
+      "กดใช้ค่าชดเชยด้านบนเพื่อบันทึก";
   }
 
   function saveCalibration() {
-    const value = getNumber("calibration");
+    const value = number("calibration");
 
     if (!Number.isFinite(value) ||
-        value < -90 ||
-        value > 100) {
+        value < -90 || value > 100) {
       $("calibrationStatus").textContent =
         "ค่าชดเชยไม่ถูกต้อง";
       return;
@@ -344,11 +423,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       localStorage.setItem(CAL_KEY, String(value));
+
       $("calibrationStatus").textContent =
         `บันทึกค่าชดเชย ${fmt(value)}% แล้ว`;
-    } catch (error) {
+    } catch {
       $("calibrationStatus").textContent =
-        "ไม่สามารถบันทึกข้อมูลในอุปกรณ์นี้ได้";
+        "ไม่สามารถบันทึกข้อมูลได้";
     }
   }
 
@@ -360,19 +440,21 @@ document.addEventListener("DOMContentLoaded", () => {
         const value = Number(saved);
 
         if (Number.isFinite(value) &&
-            value >= -90 &&
-            value <= 100) {
+            value >= -90 && value <= 100) {
           $("calibration").value = value;
         }
       }
     } catch (error) {
-      console.error("Calibration load error:", error);
+      console.error(error);
     }
   }
 
-  function previewImage(event) {
-    const file = event.target.files &&
-      event.target.files[0];
+  // -------------------------
+  // IMAGE PREVIEW
+  // -------------------------
+
+  $("imageInput").addEventListener("change", event => {
+    const file = event.target.files[0];
 
     if (!file) return;
 
@@ -384,21 +466,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const reader = new FileReader();
 
-    reader.onload = function () {
+    reader.onload = () => {
       $("preview").src = reader.result;
       $("preview").hidden = false;
 
       $("imageStatus").textContent =
-        "เปิดภาพสำเร็จ — กรุณาอ่านค่าจาก HUD แล้วกรอกข้อมูลด้วยตนเอง";
+        "เปิดภาพสำเร็จ — ระบบยังไม่มี OCR อัตโนมัติ";
     };
 
-    reader.onerror = function () {
+    reader.onerror = () => {
       $("imageStatus").textContent =
-        "ไม่สามารถอ่านไฟล์ภาพได้";
+        "ไม่สามารถอ่านภาพได้";
     };
 
     reader.readAsDataURL(file);
-  }
+  });
+
+  // -------------------------
+  // BUTTON EVENTS
+  // -------------------------
 
   $("calculate").addEventListener("click", calculate);
   $("reset").addEventListener("click", reset);
@@ -411,10 +497,13 @@ document.addEventListener("DOMContentLoaded", () => {
     renderHistory();
   });
 
-  $("imageInput").addEventListener("change", previewImage);
+  // -------------------------
+  // START
+  // -------------------------
 
   loadHistory();
   loadCalibration();
+  updateCompass(0);
   renderHistory();
 
   console.log("PANGYA ULTIMATE CALCULATOR READY");
