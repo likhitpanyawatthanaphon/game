@@ -1,56 +1,192 @@
 
-<label>ทิศทางลมเทียบแนวไปหลุม</label>
-
-<div class="wind-compass">
-  <div class="compass-dial" id="compassDial">
-    <span class="compass-north">0°</span>
-    <span class="compass-east">90°</span>
-    <span class="compass-south">180°</span>
-    <span class="compass-west">270°</span>
-
-    <svg viewBox="0 0 200 200" class="compass-svg">
-      <circle cx="100" cy="100" r="91"
-        class="compass-ring"/>
-      <circle cx="100" cy="100" r="72"
-        class="compass-inner-ring"/>
-
-      <g class="compass-ticks" stroke="#8ba4a9">
-        <path d="M100 9 V19"/>
-        <path d="M191 100 H181"/>
-        <path d="M100 191 V181"/>
-        <path d="M9 100 H19"/>
-      </g>
-
-      <g id="windNeedle">
-        <path d="M100 25 L88 105 L100 94 L112 105 Z"
-          fill="#e65353"/>
-        <path d="M100 175 L88 95 L100 106 L112 95 Z"
-          fill="#087e72"/>
-      </g>
-
-      <circle cx="100" cy="100" r="7"
-        fill="#17313d" stroke="white" stroke-width="2"/>
-    </svg>
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102d3b">
+  <title>PANGYA ULTIMATE CALCULATOR</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">PANGYA THAILAND • SHOT ASSISTANT</div>
+    <h1>PANGYA ULTIMATE<br>CALCULATOR</h1>
+    <p>คำนวณระยะ • ระดับหลุม • ลม • องศาลม • กำลังตีและเลือกไม้</p>
+    <div class="notice">รุ่นทดลองสำหรับปรับเทียบกับเกมจริง ไม่ใช่สูตรทางการของ PangYa</div>
   </div>
+</header>
 
-  <div class="wind-readout">
-    <strong id="windDegreeDisplay">0°</strong>
-    <span id="windDirectionText">ลมพัดไปทางหลุม</span>
-  </div>
+<main class="wrap main">
+  <section class="panel">
+    <div class="section-head">
+      <div><span class="step">01</span><h2>กรอกข้อมูลการตี</h2></div>
+      <span class="hint">กรอก 4 ค่า แล้วกดคำนวณ</span>
+    </div>
 
-  <label for="windAngle">ปรับองศาลม (0–359°)</label>
-  <input id="windAngle" type="range"
-    min="0" max="359" step="1" value="0">
+    <div class="input-grid">
+      <label>ระยะถึงหลุม <span>(y)</span>
+        <input id="distance" type="number" inputmode="decimal" min="0" max="999" step="0.1" value="230">
+      </label>
 
-  <div class="wind-number-row">
-    <input id="windAngleNumber" type="number"
-      min="0" max="359" step="1" value="0"
-      inputmode="numeric">
-    <span>องศา</span>
-  </div>
+      <label>ระดับหลุม <span>(m)</span>
+        <input id="elevation" type="number" inputmode="decimal" min="-100" max="100" step="0.1" value="0">
+        <small>หลุมสูงกว่าใส่เลขบวก • ต่ำกว่าใส่เลขลบ</small>
+      </label>
 
-  <p class="small-note">
-    แตะหรือหมุนหน้าปัดเพื่อกำหนดทิศลม
-    หรือเลื่อนแถบเพื่อปรับองศา
-  </p>
-</div>
+      <label>แรงลม <span>(หน่วยในเกม)</span>
+        <input id="wind" type="number" inputmode="decimal" min="0" max="20" step="0.1" value="0">
+      </label>
+
+      <label>องศาลม <span>(0–359°)</span>
+        <input id="windAngleNumber" type="number" inputmode="numeric" min="0" max="359" step="1" value="0">
+      </label>
+    </div>
+
+    <div class="wind-panel">
+      <div class="wind-head">
+        <div>
+          <h3>เข็มทิศทิศทางลม 360°</h3>
+          <p>หมุนหน้าปัดหรือเลื่อนแถบเพื่อกำหนดองศา</p>
+        </div>
+        <div class="degree">
+          <strong id="degreeValue">0°</strong>
+          <span id="windMeaning">ลมส่งไปทางหลุม</span>
+        </div>
+      </div>
+
+      <div class="compass-row">
+        <div class="compass" id="compass" role="slider" tabindex="0"
+          aria-label="ปรับองศาลม" aria-valuemin="0"
+          aria-valuemax="359" aria-valuenow="0">
+          <span class="north">0°</span>
+          <span class="east">90°</span>
+          <span class="south">180°</span>
+          <span class="west">270°</span>
+          <div class="needle" id="needle"><i></i><b></b></div>
+          <div class="center-dot"></div>
+        </div>
+
+        <div class="angle-control">
+          <label for="windAngle">ปรับองศาลม</label>
+          <input id="windAngle" type="range" min="0" max="359" value="0">
+          <div class="range-labels">
+            <span>0°</span><span>90°</span><span>180°</span>
+            <span>270°</span><span>359°</span>
+          </div>
+          <div class="legend">
+            <span><i class="dot tail"></i>0° ลมส่ง</span>
+            <span><i class="dot cross"></i>90°/270° ลมขวาง</span>
+            <span><i class="dot head"></i>180° ลมต้าน</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="calculate" class="primary" type="button">
+        คำนวณระยะและกำลังตี
+      </button>
+      <button id="reset" class="secondary" type="button">ล้างค่า</button>
+    </div>
+    <p id="error" class="error" role="alert" aria-live="polite"></p>
+  </section>
+
+  <section class="panel results" id="results">
+    <div class="section-head">
+      <div><span class="step">02</span><h2>ผลการคำนวณ</h2></div>
+      <span class="hint" id="resultStatus">รอข้อมูล</span>
+    </div>
+
+    <div class="summary-grid">
+      <div class="metric">
+        <span>ระยะเป้าหมายหลังชดเชย</span>
+        <strong id="effectiveDistance">—</strong>
+        <small>y</small>
+      </div>
+      <div class="metric">
+        <span>ผลของลมตามแนวหลุม</span>
+        <strong id="windAdjust">—</strong>
+        <small>y (+ ต้าน / − ส่ง)</small>
+      </div>
+      <div class="metric">
+        <span>ผลระดับความสูง</span>
+        <strong id="elevAdjust">—</strong>
+        <small>y (แบบจำลอง)</small>
+      </div>
+      <div class="metric">
+        <span>ลมขวางโดยประมาณ</span>
+        <strong id="crosswind">—</strong>
+        <small>หน่วยลม</small>
+      </div>
+    </div>
+
+    <div class="recommendation">
+      <span class="rec-label">ไม้แนะนำจากระยะพื้นฐาน</span>
+      <strong id="recommendedClub">—</strong>
+      <span id="recommendedPower">กรอกข้อมูลเพื่อเริ่มคำนวณ</span>
+    </div>
+
+    <h3 class="table-title">เปรียบเทียบกำลังตีทุกไม้</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ไม้</th>
+            <th>ระยะพื้นฐาน (y)</th>
+            <th>กำลังที่ต้องใช้</th>
+            <th>สถานะ</th>
+          </tr>
+        </thead>
+        <tbody id="clubRows">
+          <tr><td colspan="4" class="empty">ยังไม่มีผลคำนวณ</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="footnote">
+      กำลังตีเป็นค่าประมาณจากระยะพื้นฐานของไม้แต่ละเบอร์
+      สามารถแก้ไขระยะไม้ให้ตรงกับตัวละคร อุปกรณ์
+      และค่าสเตตัสของคุณได้ในเมนูตั้งค่า
+    </p>
+  </section>
+
+  <details class="panel settings">
+    <summary>
+      <span><span class="step">03</span> ตั้งค่าระยะพื้นฐานของไม้ (ปรับให้ตรงกับตัวละคร/อุปกรณ์)</span>
+      <span class="hint">แตะเพื่อเปิด</span>
+    </summary>
+
+    <p class="settings-note">
+      ค่าเริ่มต้นเป็นค่าตัวอย่างเท่านั้น ไม่ใช่ข้อมูลยืนยันของเซิร์ฟเวอร์ PangYa Thailand
+      แก้ตัวเลขเป็นระยะ 100% ที่คุณทดสอบได้ ระบบจะจำค่าไว้ในอุปกรณ์นี้
+    </p>
+
+    <div id="clubSettings" class="club-settings"></div>
+
+    <div class="actions">
+      <button id="saveClubs" class="primary" type="button">บันทึกระยะไม้</button>
+      <button id="restoreClubs" class="secondary" type="button">คืนค่าเริ่มต้น</button>
+    </div>
+    <p id="settingsStatus" class="status" aria-live="polite"></p>
+  </details>
+
+  <section class="panel history-panel">
+    <div class="section-head">
+      <div><span class="step">04</span><h2>ประวัติการคำนวณ</h2></div>
+      <button id="clearHistory" class="text-button" type="button">ล้างประวัติ</button>
+    </div>
+    <div id="history" class="history">
+      <p class="empty">ประวัติการคำนวณจะแสดงที่นี่</p>
+    </div>
+  </section>
+
+  <footer>
+    PANGYA ULTIMATE CALCULATOR • Experimental shot model •
+    ใช้เพื่อช่วยประมาณและต้องตรวจสอบกับเกมจริง
+  </footer>
+</main>
+</body>
+</html>
